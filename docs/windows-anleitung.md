@@ -152,8 +152,8 @@ Format sie einfügt. Teste das Bild beispielsweise in Paint und den Text in Edit
 Benötigt werden Windows 10/11 x64, das .NET 10 SDK und optional Inno Setup 6.
 
 ```powershell
-git clone https://github.com/stuckwave/blitztext-app.git
-cd blitztext-app
+git clone https://github.com/stuckwave/speak-IT.git
+cd speak-IT
 dotnet restore .\SpeakITWindows\SpeakITWindows.csproj
 dotnet build .\SpeakITWindows\SpeakITWindows.csproj -c Release
 ```

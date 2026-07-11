@@ -1,52 +1,37 @@
-name: CI
+name: Windows CI
 
 on:
   pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  build-macos:
-    name: Build macOS app
-    runs-on: macos-14
-    timeout-minutes: 30
-
+  build-windows:
+    name: Build Windows app
+    runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
       - name: Secret hygiene scan
+        shell: pwsh
         run: |
-          patterns_file=.github/secret-scan-patterns.txt
-          if [ ! -f "$patterns_file" ]; then
-            echo "Missing $patterns_file"
-            exit 1
-          fi
-          pattern="$(grep -vE '^[[:space:]]*(#|$)' "$patterns_file" | paste -sd'|' -)"
-          if [ -z "$pattern" ]; then
-            echo "No patterns loaded from $patterns_file"
-            exit 1
-          fi
-          if grep -RInE \
-              --exclude-dir=.git \
-              --exclude=secret-scan-patterns.txt \
-              "$pattern" .; then
-            echo "Potential secret or private project reference found."
-            exit 1
-          fi
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.2.app || sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Install XcodeGen
-        run: |
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
-          fi
-
+          $patterns = Get-Content .github/secret-scan-patterns.txt |
+            Where-Object { $_ -notmatch '^\s*(#|$)' }
+          $files = git ls-files | Where-Object { $_ -ne '.github/secret-scan-patterns.txt' }
+          foreach ($pattern in $patterns) {
+            $matches = $files | Select-String -Pattern $pattern
+            if ($matches) { $matches; throw "Potential secret found." }
+          }
+      - name: Restore
+        run: dotnet restore .\SpeakITWindows\SpeakITWindows.csproj
       - name: Build
-        run: ./build.sh --debug
+        run: dotnet build .\SpeakITWindows\SpeakITWindows.csproj -c Release --no-restore
+

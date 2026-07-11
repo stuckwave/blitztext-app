@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report something broken in the macOS preview
+about: Einen Fehler in speak-IT für Windows melden
 title: ""
 labels: bug
 assignees: ""
@@ -20,9 +20,9 @@ assignees: ""
 
 ## Environment
 
-- macOS version:
-- Mac model/chip:
-- Xcode version:
+- Windows-Version:
+- Prozessor und Arbeitsspeicher:
+- speak-IT-Version und gewähltes Whisper-Modell:
 - Did this happen before or after entering an OpenAI API key?:
 
 ## Notes

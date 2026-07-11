@@ -1,50 +1,24 @@
-# Contributing
+# Mitwirken
 
-Thanks for taking a look at speak-IT macOS Preview.
+speak-IT ist eine Windows-Preview. Beiträge sollen Installation, Offline-Transkription,
+Bedienbarkeit, Sicherheit oder Wartbarkeit verbessern.
 
-This repository is intentionally a preview. Contributions should make it easier to learn from, build, fork, or safely extend.
+## Pull Requests
 
-## Good First Contributions
+Beschreibe Änderung, Grund, Testweg und mögliche Auswirkungen auf Datenschutz oder Datenfluss.
+Halte Änderungen möglichst fokussiert und committe niemals API-Keys, Tokens, private Aufnahmen oder
+vertrauliche Transkripte.
 
-- improve build instructions
-- fix confusing UI text
-- improve error messages
-- add tests around parsing or quality filters
-- document local model experiments
-- simplify setup
+## Lokaler Build
 
-## Before Opening A Pull Request
-
-Please include:
-
-- what changed
-- why it changed
-- how you tested it
-- whether you used AI-assisted coding tools
-
-Keep changes small when possible. Avoid unrelated cleanup in the same PR.
-
-## Local Build
-
-```bash
-./build.sh --debug
+```powershell
+dotnet restore .\SpeakITWindows\SpeakITWindows.csproj
+dotnet build .\SpeakITWindows\SpeakITWindows.csproj -c Release
 ```
 
-## Security And Privacy
+Für einen vollständigen Installer ist Inno Setup 6 erforderlich:
 
-- Never commit API keys, tokens, private audio, or confidential transcripts.
-- Avoid adding telemetry, hosted services, or external dependencies without a clear issue first.
-- Call out privacy-impacting changes in the pull request description.
-- Keep the preview honest: do not describe remote OpenAI workflows as offline or local.
+```powershell
+.\build-speak-IT-installer.ps1
+```
 
-## Project Boundaries
-
-This preview currently does not include:
-
-- other platforms
-- a hosted backend
-- packaged releases
-- bundled local model files
-- local text rewriting
-
-Those can be discussed in issues, but please keep PRs focused on the current macOS preview unless a maintainer agrees on a larger direction first.

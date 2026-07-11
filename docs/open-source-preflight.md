@@ -4,7 +4,7 @@ Use this checklist before making the repository public.
 
 ## P0 Before Public
 
-- Run a local build with `./build.sh --debug`.
+- Run a local Windows Release build with `dotnet build .\SpeakITWindows\SpeakITWindows.csproj -c Release`.
 - Run a secret scan across the working tree and commit history.
 - Confirm there are no private URLs, hosted backend credentials, internal docs, or old project references.
 - Keep the repository private until another maintainer has reviewed the first public commit.
@@ -19,8 +19,8 @@ Use this checklist before making the repository public.
 
 - Enable private vulnerability reporting.
 - Decide whether Issues alone are enough or whether Discussions should be enabled for questions.
-- Add repository topics such as `macos`, `swift`, `menubar`, `speech-to-text`, and `openai`.
-- Add a lightweight release process only after the build is signed and notarized.
+- Add repository topics such as `windows`, `wpf`, `whisper`, `speech-to-text`, and `openai`.
+- Add a release process after the Windows build is code-signed.
 - Add basic tests once provider boundaries are extracted.
 
 ## P2 Later
@@ -28,4 +28,4 @@ Use this checklist before making the repository public.
 - Add CODEOWNERS if multiple maintainers become active.
 - Add local model cleanup after the in-app download/install flow.
 - Consider CodeQL once the repo has enough surface area to justify scheduled scans.
-- Add signed and notarized release artifacts for non-developer testers.
+- Add code-signed release artifacts for non-developer testers.

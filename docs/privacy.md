@@ -34,16 +34,8 @@ Der Windows-Installer fragt bei vorhandenen Einstellungen, ob Shortcuts, Einstel
 erhalten. Eine vollständige lokale Löschung ist durch manuelles Entfernen von
 `%LocalAppData%\speak-IT` möglich.
 
-## macOS
-
-Die bestehende macOS-App speichert den API-Key im Schlüsselbund und optionale WhisperKit/CoreML-
-Modelle im Application-Support-Ordner. Im sicheren lokalen Modus bleibt die Transkription auf dem
-Mac; umformulierende Workflows verwenden weiterhin OpenAI. Auch dort können Ergebnisse zur
-Weiterverwendung in der Zwischenablage verbleiben.
-
 ## Sensible Inhalte
 
 Die Software ist eine Preview. Verwende sie für vertrauliche, regulierte oder besonders sensible
 Inhalte nur, wenn du Quellcode, lokale Gerätesicherheit, Zwischenablage, API-Konfiguration und die
 für dich geltenden rechtlichen Anforderungen geprüft hast.
-

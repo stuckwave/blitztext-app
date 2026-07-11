@@ -59,8 +59,8 @@ Textverbesserungsmodi senden den transkribierten Text an OpenAI.
 Voraussetzungen: Windows 10/11 x64, .NET 10 SDK und für den Installer Inno Setup 6.
 
 ```powershell
-git clone https://github.com/stuckwave/blitztext-app.git
-cd blitztext-app
+git clone https://github.com/stuckwave/speak-IT.git
+cd speak-IT
 dotnet build .\SpeakITWindows\SpeakITWindows.csproj
 .\build-speak-IT.ps1 -Run
 ```
@@ -92,7 +92,6 @@ Binärdownloads sollen über GitHub Releases bereitgestellt werden.
 
 ```text
 SpeakITWindows/              WPF-Anwendung und Windows-Dienste
-SpeakITMac/                  bestehende macOS-Anwendung
 installer/speak-IT.iss       Inno-Setup-Konfiguration
 build-speak-IT.ps1           Windows-Build und Publish
 build-speak-IT-installer.ps1 Installer-Build
