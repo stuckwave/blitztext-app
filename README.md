@@ -1,4 +1,4 @@
-# speak-IT 0.6.0
+# speak-IT 0.7.0
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -10,7 +10,8 @@ Hintergrund griffbereit.
 
 ## Funktionen
 
-- Offline-Transkription mit Whisper.net/whisper.cpp; nach dem einmaligen Modelldownload ohne Internet
+- Offline-Transkription mit Whisper.net/whisper.cpp und frei wählbaren Modellen Tiny, Base, Small,
+  Medium und Large v3 Turbo; installierte Modelle können offline gewechselt werden
 - Optionale Online-Transkription mit `gpt-4o-mini-transcribe` oder `gpt-4o-transcribe`
 - Vier Arbeitsmodi: reine Transkription, Textverbesserung, sachliche Umformulierung und Emojis
 - Globale, frei belegbare Hotkeys im Format `Strg + eine Taste`
@@ -30,8 +31,8 @@ Hintergrund griffbereit.
    nach deiner Zustimmung von Microsoft herunter.
 4. Bei einer vorhandenen Installation fragt das Setup, ob Hotkeys, Einstellungen und der
    verschlüsselte API-Key übernommen werden sollen. Offline-Modelle bleiben in beiden Fällen erhalten.
-5. Starte speak-IT und lade für den Offlinebetrieb einmalig das mehrsprachige Whisper-Small-Modell
-   (etwa 466 MB).
+5. Starte speak-IT und wähle in den Einstellungen ein mehrsprachiges Whisper-Modell. Small
+   (etwa 466 MB) ist die empfohlene Voreinstellung für Deutsch.
 
 Danach funktioniert die normale Offline-Transkription ohne Internetverbindung und ohne API-Key.
 
@@ -103,4 +104,3 @@ docs/                        Anleitungen, Datenschutz und Projekthinweise
 Der Quellcode steht unter der MIT-Lizenz. Projektname, Logo und App-Symbole werden dadurch nicht
 automatisch als Marken- oder Branding-Assets freigegeben. Siehe [LICENSE](LICENSE) und
 [TRADEMARKS.md](TRADEMARKS.md).
-

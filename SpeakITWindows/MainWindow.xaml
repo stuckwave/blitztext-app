@@ -65,6 +65,17 @@
             <ComboBoxItem Content="Offline – Audio bleibt auf diesem Computer" Tag="Offline"/>
             <ComboBoxItem Content="Online – Audio wird an OpenAI übertragen" Tag="Online"/>
           </ComboBox>
+          <StackPanel x:Name="OfflineSettings">
+            <TextBlock Text="Lokales Whisper-Modell"/>
+            <ComboBox x:Name="OfflineModelCombo" SelectionChanged="OfflineModelCombo_SelectionChanged">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding}" Foreground="#111318"/></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock x:Name="OfflineModelHint" Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <Button x:Name="SettingsDownloadButton" HorizontalAlignment="Left" Content="Ausgewähltes Modell herunterladen"
+                    Click="DownloadModel_Click"/>
+          </StackPanel>
           <StackPanel x:Name="OnlineSettings">
             <TextBlock Text="OpenAI API-Key"/>
             <PasswordBox x:Name="ApiKeyBox" Padding="8" Margin="0,4,0,8"/>

@@ -42,6 +42,8 @@ public partial class MainWindow : Window
         DataMigrationService.MigratePreviousName();
         InitializeComponent();
         _settings = _settingsService.Load();
+        OfflineModelCombo.ItemsSource = ModelManager.AvailableModels;
+        _models.SelectedModelId = _settings.OfflineModel;
         foreach (var combo in new[] { TranscriptionHotkeyCombo, ImproveHotkeyCombo, CalmHotkeyCombo, EmojiHotkeyCombo, CopyHotkeyCombo, SettingsHotkeyCombo, ScreenshotHotkeyCombo })
             combo.ItemsSource = AvailableHotkeys.Select(GlobalHotkeyService.DisplayName);
         LoadSettingsIntoControls();
@@ -75,6 +77,8 @@ public partial class MainWindow : Window
     private void LoadSettingsIntoControls()
     {
         ModeCombo.SelectedIndex = _settings.Mode == TranscriptionMode.Offline ? 0 : 1;
+        OfflineModelCombo.SelectedItem = ModelManager.AvailableModels.FirstOrDefault(model => model.Id == _settings.OfflineModel)
+            ?? ModelManager.AvailableModels.Single(model => model.Id == "small");
         OnlineModelCombo.SelectedIndex = _settings.OnlineModel == "gpt-4o-transcribe" ? 1 : 0;
         var key = _credentials.LoadApiKey();
         ApiKeyBox.Password = string.IsNullOrWhiteSpace(key) ? string.Empty : key;
@@ -124,9 +128,10 @@ public partial class MainWindow : Window
         {
             ModeTitle.Text = "Offline-Modell";
             ModelStatus.Text = _models.IsInstalled
-                ? $"Installiert: {_models.ModelPath}"
-                : "Noch nicht installiert (mehrsprachiges Whisper Small, ca. 488 MB).";
+                ? $"Aktiv: {_models.SelectedModel.DisplayName} ({_models.SelectedModel.SizeLabel})"
+                : $"Nicht installiert: {_models.SelectedModel.DisplayName} ({_models.SelectedModel.SizeLabel}).";
             DownloadButton.Visibility = _models.IsInstalled ? Visibility.Collapsed : Visibility.Visible;
+            DownloadButton.Content = $"{_models.SelectedModel.DisplayName} herunterladen";
             RecordButton.IsEnabled = _models.IsInstalled && !_busy;
         }
         else
@@ -143,14 +148,18 @@ public partial class MainWindow : Window
 
     private async void DownloadModel_Click(object sender, RoutedEventArgs e)
     {
+        if (_models.SelectedModel.ApproximateBytes >= 1_000_000_000 && System.Windows.MessageBox.Show(
+            $"{_models.SelectedModel.DisplayName} benötigt ungefähr {_models.SelectedModel.SizeLabel} Speicherplatz und viel Arbeitsspeicher. Jetzt herunterladen?",
+            "Großes Whisper-Modell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         DownloadButton.IsEnabled = false;
+        SettingsDownloadButton.IsEnabled = false;
         DownloadProgress.Visibility = Visibility.Visible;
         try
         {
             var progress = new Progress<double>(value =>
             {
                 DownloadProgress.Value = value;
-                StatusText.Text = $"Modell wird heruntergeladen: {value:0}%";
+                StatusText.Text = $"{_models.SelectedModel.DisplayName} wird heruntergeladen: {value:0}%";
             });
             await _models.DownloadAsync(progress);
             StatusText.Text = "Offline-Modell ist einsatzbereit.";
@@ -163,6 +172,7 @@ public partial class MainWindow : Window
         {
             DownloadProgress.Visibility = Visibility.Collapsed;
             DownloadButton.IsEnabled = true;
+            SettingsDownloadButton.IsEnabled = true;
             RefreshState();
         }
     }
@@ -345,10 +355,28 @@ public partial class MainWindow : Window
 
     private void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshOnlineSettingsVisibility();
 
+    private void OfflineModelCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (OfflineModelCombo?.SelectedItem is not WhisperModel model) return;
+        _models.SelectedModelId = model.Id;
+        if (OfflineModelHint is not null)
+            OfflineModelHint.Text = _models.IsInstalled
+                ? $"Installiert und auswählbar: {model.Description}. Datei: {_models.ModelPath}"
+                : $"Noch nicht installiert: {model.Description}. Download ca. {model.SizeLabel}.";
+        if (SettingsDownloadButton is not null)
+        {
+            SettingsDownloadButton.Visibility = _models.IsInstalled ? Visibility.Collapsed : Visibility.Visible;
+            SettingsDownloadButton.Content = $"{model.DisplayName} herunterladen";
+        }
+        RefreshState();
+    }
+
     private void RefreshOnlineSettingsVisibility()
     {
         if (OnlineSettings is null || ModeCombo is null) return;
         OnlineSettings.Visibility = ModeCombo.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (OfflineSettings is not null)
+            OfflineSettings.Visibility = ModeCombo.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
@@ -365,6 +393,7 @@ public partial class MainWindow : Window
         }
         var previousHotkeys = new[] { _settings.TranscriptionHotkey, _settings.ImproveHotkey, _settings.CalmHotkey, _settings.EmojiHotkey, _settings.CopyHotkey, _settings.SettingsHotkey, _settings.ScreenshotHotkey };
         _settings.Mode = ModeCombo.SelectedIndex == 1 ? TranscriptionMode.Online : TranscriptionMode.Offline;
+        _settings.OfflineModel = _models.SelectedModel.Id;
         _settings.OnlineModel = (OnlineModelCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString()
             ?? "gpt-4o-mini-transcribe";
         _settings.TranscriptionHotkey = selectedHotkeys[0]; _settings.ImproveHotkey = selectedHotkeys[1];

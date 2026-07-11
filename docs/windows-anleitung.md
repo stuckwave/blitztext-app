@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.6.0 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.7.0 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
@@ -24,10 +24,19 @@ Schadsoftware gefunden wurde.
 
 ## 2. Erster Offline-Start
 
-Öffne speak-IT und wähle den lokalen Modus. Beim ersten Mal ist noch kein Sprachmodell vorhanden.
-Klicke auf **Modell herunterladen** und bestätige den Download des mehrsprachigen Whisper-Small-
-Modells (ungefähr 466 MB). Es wird unter
-`%LocalAppData%\speak-IT\models\ggml-small.bin` gespeichert.
+Öffne speak-IT und wähle in den Einstellungen den lokalen Modus. Danach kannst du zwischen mehreren
+mehrsprachigen Whisper-Modellen wählen:
+
+- **Tiny (75 MB):** sehr schnell, für einfache Diktate
+- **Base (142 MB):** schnell mit besserer Erkennung
+- **Small (466 MB):** empfohlene Voreinstellung für Deutsch
+- **Medium (ca. 1,5 GB):** genauer, benötigt deutlich mehr RAM und Rechenzeit
+- **Large v3 Turbo (ca. 1,6 GB):** höchste angebotene Qualität für leistungsstarke PCs
+
+Klicke auf den Downloadknopf für das ausgewählte Modell. Große Modelle werden erst nach einer
+zusätzlichen Bestätigung geladen. Jedes Modell erhält eine eigene Datei unter
+`%LocalAppData%\speak-IT\models`, sodass mehrere Varianten parallel installiert bleiben und später
+ohne neuen Download gewechselt werden können.
 
 Nach dem Download funktionieren Aufnahme und Transkription offline. Für den Modell-Download selbst
 und für spätere Online-KI-Funktionen wird weiterhin Internet benötigt.
@@ -99,7 +108,7 @@ Benutzerdaten liegen unter `%LocalAppData%\speak-IT`:
 ```text
 settings.json                 App-Einstellungen und Hotkeys
 credentials.dat              mit DPAPI verschlüsselter API-Key
-models\ggml-small.bin         lokales Whisper-Modell
+models\ggml-*.bin             installierte lokale Whisper-Modelle
 ```
 
 Die normale Deinstallation entfernt das installierte Programm. Persönliche Daten und das große
@@ -169,4 +178,3 @@ Grafischen Installer erstellen:
 
 Der Installer liegt danach unter `artifacts\speak-IT-Setup.exe`. Vor einer öffentlichen,
 vertrauenswürdigen Verteilung sollte die EXE mit einem Code-Signing-Zertifikat signiert werden.
-

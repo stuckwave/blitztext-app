@@ -1,5 +1,5 @@
 #define MyAppName "speak-IT"
-#define MyAppVersion "0.6.0"
+#define MyAppVersion "0.7.0"
 #define MyAppPublisher "stuckwave"
 #define MyAppExeName "speak-IT.exe"
 #define PublishDir "..\SpeakITWindows\bin\Release\net10.0-windows\win-x64\publish"

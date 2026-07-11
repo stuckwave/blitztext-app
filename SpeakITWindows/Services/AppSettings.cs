@@ -9,6 +9,7 @@ public enum TranscriptionMode
 public sealed class AppSettings
 {
     public TranscriptionMode Mode { get; set; } = TranscriptionMode.Offline;
+    public string OfflineModel { get; set; } = "small";
     public string OnlineModel { get; set; } = "gpt-4o-mini-transcribe";
     public string TranscriptionHotkey { get; set; } = "F7";
     public string ImproveHotkey { get; set; } = "F8";
