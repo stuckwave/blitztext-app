@@ -1,157 +1,106 @@
-# Blitztext App
+# speak-IT 0.6.0
 
-Blitztext App is an experimental open-source macOS menubar app for turning speech into text.
+**speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
+Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
+optional über die OpenAI API. Globale, frei belegbare Hotkeys und ein Tray-Modus halten die App im
+Hintergrund griffbereit.
 
-It is intentionally small and unfinished. The goal is to make a real workflow visible and hackable: press a hotkey, speak, get text back, optionally rewrite it, and paste it into the app you were using.
+> Aktueller Status: Windows-x64-Preview, noch nicht code-signiert. Windows SmartScreen kann deshalb
+> beim Start des Installers warnen.
 
-This is a learning and experimentation project, not a polished product.
+## Funktionen
 
-> Preview status: bring your own OpenAI API key, no hosted backend, no warranty, no support guarantee.
+- Offline-Transkription mit Whisper.net/whisper.cpp; nach dem einmaligen Modelldownload ohne Internet
+- Optionale Online-Transkription mit `gpt-4o-mini-transcribe` oder `gpt-4o-transcribe`
+- Vier Arbeitsmodi: reine Transkription, Textverbesserung, sachliche Umformulierung und Emojis
+- Globale, frei belegbare Hotkeys im Format `Strg + eine Taste`
+- Rechteckige Screenshot-Auswahl über einen eigenen Hotkey
+- Text und Screenshot gemeinsam als mehrere Formate in der Windows-Zwischenablage
+- Tray-Modus mit Schnellzugriff auf Aufnahme und Arbeitsmodi
+- Verschlüsselte lokale Speicherung des OpenAI API-Keys mit Windows DPAPI
+- Grafischer Installationsassistent mit Prüfung der Visual-C++-Laufzeit
+- Update-Abfrage zur Übernahme vorhandener Einstellungen, Hotkeys und API-Zugangsdaten
 
-## What It Does
+## Installation
 
-- **Blitztext**: record speech and transcribe it.
-- **Blitztext+**: record speech, transcribe it, then turn the rough draft into cleaner writing.
-- **Blitztext $%&!**: turn frustrated speech into a calmer message.
-- **Blitztext :)**: add fitting emojis to dictated text.
+1. Lade `speak-IT-Setup.exe` aus dem neuesten GitHub Release herunter.
+2. Starte den Installer. Bestätige gegebenenfalls die SmartScreen-Abfrage über **Weitere
+   Informationen → Trotzdem ausführen**.
+3. Fehlt die Microsoft Visual C++ x64 Runtime, erklärt der Installer den Bedarf und lädt sie erst
+   nach deiner Zustimmung von Microsoft herunter.
+4. Bei einer vorhandenen Installation fragt das Setup, ob Hotkeys, Einstellungen und der
+   verschlüsselte API-Key übernommen werden sollen. Offline-Modelle bleiben in beiden Fällen erhalten.
+5. Starte speak-IT und lade für den Offlinebetrieb einmalig das mehrsprachige Whisper-Small-Modell
+   (etwa 466 MB).
 
-## Important Preview Notes
+Danach funktioniert die normale Offline-Transkription ohne Internetverbindung und ohne API-Key.
 
-- macOS only.
-- Bring your own OpenAI API key.
-- No hosted Blitztext backend is included or provided.
-- In online mode, audio and text are sent directly from the app to the OpenAI API.
-- Optional local transcription via WhisperKit/CoreML if you install a compatible model locally.
-- `./build.sh` creates a locally ad-hoc-signed development app. No notarized release binary is provided.
-- Not production ready.
-- No warranty and no support guarantee.
+## Typischer Ablauf
 
-You are welcome to use, fork, adapt, and share this project under the license terms.
+Die Tasten sind Beispiele und können in den Einstellungen geändert werden:
 
-The intent is not to ship a one-click finished app. The intent is to make a real AI workflow understandable: clone it, build it, read the code, change it, break it, fix it, and suggest improvements. If you only want to download something and never look inside, this preview will probably feel rough. If you want to learn how a small native macOS AI app is put together, you are in the right place.
+1. `Strg+A`: Aufnahme starten, sprechen und mit `Strg+A` beenden.
+2. `Strg+S`: Screenshot-Auswahl öffnen und mit der Maus ein Rechteck aufziehen.
+3. `Strg+C`: transkribierten Text und Screenshot gemeinsam in die Zwischenablage legen.
 
-## Screenshots
+Textprogramme fügen den Text ein; bildfähige Programme können das Bild einfügen. Welche Variante
+verwendet wird, entscheidet die Zielanwendung anhand der angebotenen Zwischenablageformate.
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/online-mode.png" alt="Blitztext online transcription mode" width="420"></td>
-    <td><img src="docs/screenshots/local-mode.png" alt="Blitztext secure local transcription mode" width="420"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/local-model-picker.png" alt="Blitztext local model picker" width="420"></td>
-    <td><img src="docs/screenshots/settings-customize.png" alt="Blitztext settings and customization view" width="420"></td>
-  </tr>
-</table>
+## Onlinebetrieb
 
-## Requirements
+Online-Transkription und die drei KI-Textmodi benötigen einen eigenen OpenAI API-Key. Der Schlüssel
+wird für das aktuelle Windows-Benutzerkonto verschlüsselt gespeichert und nicht in `settings.json`
+geschrieben. Audio wird nur dann an OpenAI gesendet, wenn der Onlinemodus ausgewählt ist. Die
+Textverbesserungsmodi senden den transkribierten Text an OpenAI.
 
-- macOS 14 or newer
-- Xcode 16 or newer (Swift 5.10), with Command Line Tools installed and selected for `xcodebuild`
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) to generate the Xcode project
-- For online transcription and rewriting: an OpenAI API key with access to:
-  - `whisper-1` for transcription
-  - `gpt-4o-mini` and optionally `gpt-4o` for rewriting
-- For local-only transcription: a WhisperKit CoreML model in:
-  `~/Library/Application Support/Blitztext/models/whisperkit/`
+## Entwicklung und Build
 
-The build also pulls one Swift Package dependency automatically:
+Voraussetzungen: Windows 10/11 x64, .NET 10 SDK und für den Installer Inno Setup 6.
 
-- [`argmax-oss-swift`](https://github.com/argmaxinc/argmax-oss-swift) (WhisperKit) — used for local on-device transcription.
-
-Install XcodeGen if needed:
-
-```bash
-brew install xcodegen
-```
-
-## Build And Run
-
-```bash
-git clone https://github.com/cmagnussen/blitztext-app.git
+```powershell
+git clone https://github.com/stuckwave/blitztext-app.git
 cd blitztext-app
-./build.sh --run
+dotnet build .\SpeakITWindows\SpeakITWindows.csproj
+.\build-speak-IT.ps1 -Run
 ```
 
-For a local install into `/Applications`:
+Self-contained Publish:
 
-```bash
-./build.sh --install --run
+```powershell
+.\build-speak-IT.ps1 -Publish
 ```
 
-The generated `.app` is ad-hoc signed for local development only. Do not treat it as a trusted redistributable binary. A public binary release would need Developer ID signing and notarization.
+Installer erstellen:
 
-On first launch, either paste your own OpenAI API key for online workflows or install a WhisperKit CoreML model for local transcription. Rewriting workflows still require OpenAI.
+```powershell
+.\build-speak-IT-installer.ps1
+```
 
-For fully local transcription, install a WhisperKit CoreML model and enable **Sicherer Lokaler Modus** in the app.
+Das Ergebnis liegt unter `artifacts\speak-IT-Setup.exe`. Build-Ausgaben werden nicht versioniert;
+Binärdownloads sollen über GitHub Releases bereitgestellt werden.
 
-For a slower, more explicit walkthrough, see [docs/setup.md](docs/setup.md).
+## Dokumentation
 
-## Permissions
+- [Vollständige Windows-Anleitung](docs/windows-anleitung.md)
+- [Datenschutzhinweise](docs/privacy.md)
+- [Lokale Modelle](docs/local-models.md)
+- [Sicherheitsrichtlinie](SECURITY.md)
+- [Mitwirken](CONTRIBUTING.md)
 
-Blitztext asks for:
-
-- **Microphone**: to record your voice.
-- **Accessibility**: to paste the result back into the app you were using.
-
-If you do not grant Accessibility permission, you can still copy results manually.
-
-Full Disk Access is not required. If auto-paste does not work even though transcription succeeds, open **System Settings -> Privacy & Security -> Accessibility**, enable Blitztext there, restart Blitztext, and try again with the cursor focused in a text field. If macOS shows multiple Blitztext entries, remove or disable the old ones and grant the permission to the app you just built or installed.
-
-## Data Flow
-
-The preview has no custom backend.
+## Projektstruktur
 
 ```text
-Online transcription: Your Mac -> OpenAI Audio Transcriptions API
-Text rewriting:       Your Mac -> OpenAI Chat Completions API
-Local transcription:  Your Mac -> WhisperKit/CoreML on device
+SpeakITWindows/              WPF-Anwendung und Windows-Dienste
+SpeakITMac/                  bestehende macOS-Anwendung
+installer/speak-IT.iss       Inno-Setup-Konfiguration
+build-speak-IT.ps1           Windows-Build und Publish
+build-speak-IT-installer.ps1 Installer-Build
+docs/                        Anleitungen, Datenschutz und Projekthinweise
 ```
 
-The app stores your OpenAI API key in the user's macOS Keychain.
+## Lizenz
 
-Read [docs/privacy.md](docs/privacy.md) before using the preview with sensitive content.
+Der Quellcode steht unter der MIT-Lizenz. Projektname, Logo und App-Symbole werden dadurch nicht
+automatisch als Marken- oder Branding-Assets freigegeben. Siehe [LICENSE](LICENSE) und
+[TRADEMARKS.md](TRADEMARKS.md).
 
-## Project Structure
-
-```text
-BlitztextMac/
-  App/          App lifecycle and paste handling
-  Features/     Workflows, menu bar UI, settings
-  Services/     Recording, OpenAI calls, hotkeys, local storage
-  Views/        Shared SwiftUI views
-build.sh        Local build script
-docs/           Setup, privacy, roadmap, preflight, landing page notes
-```
-
-## Local Models
-
-Local transcription is available as an experimental WhisperKit/CoreML path. The app does not bundle a model; choose one in the app, click install, and then switch on **Sicherer Lokaler Modus** from the menu bar or settings.
-
-See [docs/local-models.md](docs/local-models.md).
-
-## Contributing
-
-Contributions are welcome, especially if they make the preview easier to build, understand, or fork.
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-
-## Support And Roadmap
-
-This preview has no formal support promise. See [SUPPORT.md](SUPPORT.md) for how to ask for help without sharing secrets.
-
-The current direction is documented in [ROADMAP.md](ROADMAP.md). Maintainer-facing release checks live in [docs/open-source-preflight.md](docs/open-source-preflight.md).
-
-## License
-
-Code is released under the MIT License. See [LICENSE](LICENSE).
-
-Project names, logos, and app icons are not automatically granted as trademarks or brand assets. See [TRADEMARKS.md](TRADEMARKS.md).
-
-## Legal / Impressum & Datenschutz
-
-This is an experimental, non-commercial open-source project, provided as-is under the MIT License without warranty or support. Nothing is sold here and no installation or operation is performed on your behalf.
-
-The companion website (blitztext.de) is operated by Blackboat Internet GmbH:
-
-- Impressum: https://www.blackboat.com/impressum
-- Datenschutz / Privacy: https://www.blackboat.com/datenschutz

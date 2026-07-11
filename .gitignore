@@ -30,3 +30,10 @@ Secrets.swift
 
 # Tooling
 node_modules/
+
+# Windows/.NET build outputs
+**/bin/
+**/obj/
+artifacts/
+*.user
+*.suo
