@@ -1,36 +1,41 @@
-# Privacy Notes
+# Datenschutz und Datenfluss
 
-Blitztext macOS Preview does not include a hosted backend.
+speak-IT betreibt keinen eigenen Server. Welche Daten das Gerät verlassen, hängt vom gewählten
+Modus ab.
 
-When you use the online workflows, your Mac sends data directly to OpenAI:
+## Windows: lokaler Modus
 
-- audio recordings for transcription
-- transcribed or typed text for rewriting
-- custom terms and prompt context if you configured them
+Die Aufnahme wird lokal verarbeitet, wenn das Whisper-Modell installiert und der Offlinemodus
+ausgewählt ist. Audio wird dabei nicht an OpenAI gesendet. Temporäre Aufnahmen werden nur für die
+Verarbeitung angelegt und anschließend gelöscht. Der erkannte Text und ein aufgenommener Screenshot
+können in der Windows-Zwischenablage verbleiben und dort von Windows, Zwischenablage-Managern oder
+anderen Anwendungen gelesen werden.
 
-When **Sicherer Lokaler Modus** is enabled and a WhisperKit/CoreML model is installed, transcription runs on your Mac and does not send audio to OpenAI. Rewriting workflows still require OpenAI and are paused while secure local mode is active.
+Die drei Modi zur Textverbesserung benötigen derzeit auch nach einer lokalen Transkription die
+OpenAI API. Wer vollständig offline bleiben möchte, verwendet den unveränderten Modus **speak-IT**.
 
-You are responsible for your OpenAI account, API usage, costs, and data handling.
+## Windows: Onlinemodus und KI-Textmodi
 
-## Local Data
+Bei Online-Transkription wird Audio direkt von der App an die OpenAI Audio Transcriptions API
+gesendet. Bei Textverbesserung, sachlicher Umformulierung oder Emoji-Ergänzung wird der transkribierte
+Text an die OpenAI API übertragen. Es gelten die Bedingungen und Datenschutzeinstellungen des
+eigenen OpenAI-Kontos. Der Nutzer ist für API-Nutzung, Kosten und die Zulässigkeit der Verarbeitung
+verantwortlich.
 
-The app stores:
+Der OpenAI API-Key liegt unter `%LocalAppData%\speak-IT\credentials.dat` und wird mit Windows DPAPI
+für das aktuelle Benutzerkonto verschlüsselt. Hotkeys und sonstige Einstellungen liegen als JSON
+unter `%LocalAppData%\speak-IT\settings.json`. Offline-Modelle werden im Unterordner `models`
+gespeichert. API-Keys gehören niemals in Commits, Issues, Logs oder Screenshots.
 
-- your OpenAI API key in the user's macOS Keychain
-- workflow settings in local app support storage
-- optional WhisperKit/CoreML model folders in local app support storage
-- temporary audio files while a transcription is being processed; the app attempts to delete each recording when the workflow ends or is cancelled
+## Updates
 
-Workflow output may also be placed on your clipboard so it can be pasted into another app. Auto-paste marks the clipboard entry as concealed for compatible clipboard managers, but the generated text intentionally remains on the clipboard as a fallback if automatic paste is blocked. Clipboard managers, macOS, or other apps may still observe clipboard contents while they are present.
+Der Windows-Installer fragt bei vorhandenen Einstellungen, ob Shortcuts, Einstellungen und API-Key
+übernommen werden sollen. Bei Ablehnung werden diese Dateien entfernt; Offline-Modelle bleiben
+erhalten. Eine vollständige lokale Löschung ist durch manuelles Entfernen von
+`%LocalAppData%\speak-IT` möglich.
 
-The app uses the system TLS trust store for OpenAI and Hugging Face requests. It does not currently pin certificates. A user-installed or managed root certificate can therefore affect HTTPS trust decisions on that Mac.
+## Sensible Inhalte
 
-Settings such as custom prompts, custom terms, and context are stored in local app support storage as plain JSON. Do not put secrets into those fields.
-
-## Offline Scope
-
-Only transcription can run locally. Any workflow that rewrites, improves, or transforms text still uses OpenAI.
-
-## Sensitive Content
-
-Do not use this preview with confidential, regulated, or highly sensitive content unless you have reviewed the code, your OpenAI settings, and your legal/privacy requirements.
+Die Software ist eine Preview. Verwende sie für vertrauliche, regulierte oder besonders sensible
+Inhalte nur, wenn du Quellcode, lokale Gerätesicherheit, Zwischenablage, API-Konfiguration und die
+für dich geltenden rechtlichen Anforderungen geprüft hast.
