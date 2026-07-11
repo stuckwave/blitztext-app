@@ -1,4 +1,4 @@
-# speak-IT 0.7.0
+# speak-IT 0.7.1
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -21,6 +21,7 @@ Hintergrund griffbereit.
 - Verschlüsselte lokale Speicherung des OpenAI API-Keys mit Windows DPAPI
 - Grafischer Installationsassistent mit Prüfung der Visual-C++-Laufzeit
 - Update-Abfrage zur Übernahme vorhandener Einstellungen, Hotkeys und API-Zugangsdaten
+- Einheitliches dunkles speak-IT-Branding in Hauptfenster und Installationsassistent
 
 ## Installation
 
@@ -77,7 +78,7 @@ Installer erstellen:
 .\build-speak-IT-installer.ps1
 ```
 
-Das Ergebnis liegt unter `artifacts\speak-IT-Setup.exe`. Build-Ausgaben werden nicht versioniert;
+Das Ergebnis liegt versionsbezogen unter `artifacts\speak-IT-Setup-<Version>.exe`. Build-Ausgaben werden nicht versioniert;
 Binärdownloads sollen über GitHub Releases bereitgestellt werden.
 
 ## Dokumentation

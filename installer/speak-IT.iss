@@ -1,5 +1,5 @@
 #define MyAppName "speak-IT"
-#define MyAppVersion "0.7.0"
+#define MyAppVersion "0.7.1"
 #define MyAppPublisher "stuckwave"
 #define MyAppExeName "speak-IT.exe"
 #define PublishDir "..\SpeakITWindows\bin\Release\net10.0-windows\win-x64\publish"
@@ -15,10 +15,11 @@ DisableProgramGroupPage=yes
 UsePreviousAppDir=no
 UsePreviousGroup=no
 OutputDir=..\artifacts
-OutputBaseFilename=speak-IT-Setup
+OutputBaseFilename=speak-IT-Setup-{#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern dynamic
+DisableWelcomePage=no
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -27,6 +28,8 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 SetupLogging=yes
 CloseApplications=yes
 SetupIconFile=..\SpeakITWindows\Assets\speak-IT.ico
+WizardImageFile=..\SpeakITWindows\Assets\Branding\voice-to-text-hero.png
+WizardSmallImageFile=..\SpeakITWindows\Assets\Branding\speak-IT-logo.png
 
 [Languages]
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"

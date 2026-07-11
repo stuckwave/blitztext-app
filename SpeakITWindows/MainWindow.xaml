@@ -18,17 +18,31 @@
         <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/><RowDefinition Height="280"/><RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
-      <Grid>
-        <StackPanel>
-          <TextBlock Text="speak-IT" FontSize="28" FontWeight="Bold" Foreground="#FFCC33"/>
-          <TextBlock Text="Lokales und Online-Diktat für Windows" FontSize="15" Foreground="#A1A1AA"/>
-        </StackPanel>
-        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Content="⚙ Einstellungen"
-                Background="#343944" Foreground="White" Click="Settings_Click"/>
-      </Grid>
+      <Border Height="150" CornerRadius="14" ClipToBounds="True" Background="#111318">
+        <Grid>
+          <Image Source="Assets/Branding/voice-to-text-hero.png" Stretch="UniformToFill" Opacity="0.42"/>
+          <Rectangle Fill="#88080A0F"/>
+          <Grid Margin="18">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border Width="76" Height="76" CornerRadius="16" ClipToBounds="True" Margin="0,0,16,0">
+                <Image Source="Assets/Branding/speak-IT-logo.png" Stretch="UniformToFill"/>
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="speak-IT" FontSize="30" FontWeight="Bold" Foreground="#FFCC33"/>
+                <TextBlock Text="Lokales und Online-Diktat für Windows" FontSize="15" Foreground="#E4E4E7"/>
+              </StackPanel>
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Content="⚙ Einstellungen"
+                    Background="#CC343944" Foreground="White" Click="Settings_Click"/>
+          </Grid>
+        </Grid>
+      </Border>
 
       <Border Grid.Row="1" Margin="0,22,0,14" Padding="18" CornerRadius="12" Background="#1C1F26">
-        <StackPanel>
+        <Grid ClipToBounds="True">
+          <Image Source="Assets/Branding/offline-transcription.png" Width="210" Height="210"
+                 HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="0.10" Stretch="UniformToFill"/>
+          <StackPanel>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel>
@@ -53,7 +67,8 @@
           <TextBlock x:Name="ModelStatus" Text="Wird geprüft …" Foreground="#A1A1AA" Margin="0,4,0,6" TextWrapping="Wrap"/>
           <Button x:Name="DownloadButton" HorizontalAlignment="Left" Content="Modell herunterladen" Click="DownloadModel_Click"/>
           <ProgressBar x:Name="DownloadProgress" Height="5" Minimum="0" Maximum="100" Visibility="Collapsed"/>
-        </StackPanel>
+          </StackPanel>
+        </Grid>
       </Border>
 
       <Border x:Name="SettingsPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,14"

@@ -16,4 +16,5 @@ if (-not $compiler) {
 & $compiler (Join-Path $root 'installer\speak-IT.iss')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "Installer erstellt: $(Join-Path $root 'artifacts\speak-IT-Setup.exe')" -ForegroundColor Green
+$version = ([xml](Get-Content (Join-Path $root 'SpeakITWindows\SpeakITWindows.csproj'))).Project.PropertyGroup.Version | Select-Object -First 1
+Write-Host "Installer erstellt: $(Join-Path $root "artifacts\speak-IT-Setup-$version.exe")" -ForegroundColor Green
