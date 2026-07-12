@@ -1,4 +1,4 @@
-# speak-IT 0.7.2
+# speak-IT 0.7.3
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -18,7 +18,7 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 - Vier Arbeitsmodi: reine Transkription, Textverbesserung, sachliche Umformulierung und Emojis
 - Globale, frei belegbare Hotkeys im Format `Strg + eine Taste`
 - Rechteckige Screenshot-Auswahl über einen eigenen Hotkey
-- Text und Screenshot gemeinsam als mehrere Formate in der Windows-Zwischenablage
+- Transkript sofort als Text in der Zwischenablage; Screenshot separat mit Vorschau in der App
 - Tray-Modus mit Schnellzugriff auf Aufnahme und Arbeitsmodi
 - Verschlüsselte lokale Speicherung des OpenAI API-Keys mit Windows DPAPI
 - Grafischer Installationsassistent mit Prüfung der Visual-C++-Laufzeit
@@ -45,10 +45,11 @@ Die Tasten sind Beispiele und können in den Einstellungen geändert werden:
 
 1. `Strg+A`: Aufnahme starten, sprechen und mit `Strg+A` beenden.
 2. `Strg+S`: Screenshot-Auswahl öffnen und mit der Maus ein Rechteck aufziehen.
-3. `Strg+C`: transkribierten Text und Screenshot gemeinsam in die Zwischenablage legen.
+3. Der Text liegt in der Zwischenablage. Der Screenshot erscheint als Vorschau in speak-IT und kann
+   dort mit **Screenshot kopieren** separat in die Zwischenablage übernommen werden.
 
-Textprogramme fügen den Text ein; bildfähige Programme können das Bild einfügen. Welche Variante
-verwendet wird, entscheidet die Zielanwendung anhand der angebotenen Zwischenablageformate.
+Der allgemeine Kopier-Hotkey kopiert den Text. Ist kein Text vorhanden, kopiert er stattdessen den
+bereitliegenden Screenshot.
 
 ## Onlinebetrieb
 

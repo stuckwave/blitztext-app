@@ -71,17 +71,19 @@ Beispiel: `Strg+A` für Aufnahme, `Strg+S` für Screenshot und `Strg+C` für Kop
 Doppelbelegungen und Kombinationen, die eine häufig genutzte Anwendung bereits global abfängt. Nach
 dem Speichern werden die globalen Hotkeys neu registriert.
 
-## 5. Screenshot und Text gemeinsam kopieren
+## 5. Screenshot und Text getrennt verwenden
 
 1. Transkribiere zuerst deine Sprachnachricht.
 2. Drücke den Screenshot-Hotkey. Der Bildschirm wird von einer Auswahlsebene überlagert.
 3. Ziehe mit gedrückter linker Maustaste das gewünschte Rechteck auf. Mit `Esc` brichst du ab.
-4. Drücke den Kopieren-Hotkey.
+4. Der transkribierte Text bleibt sofort in der Zwischenablage. Der Screenshot erscheint mit einer
+   Vorschau innerhalb von speak-IT.
+5. Klicke **Screenshot kopieren**, wenn du anschließend das Bild in die Zwischenablage übernehmen
+   möchtest. Mit **Entfernen** verwirfst du nur den bereitliegenden Screenshot.
 
-speak-IT schreibt Unicode-Text und Bitmap gleichzeitig als unterschiedliche Formate in die Windows-
-Zwischenablage. Eine Zielanwendung wählt selbst das von ihr unterstützte Format. In einem Texteditor
-wird daher üblicherweise der Text eingefügt, in einer Bildanwendung das Bild. Nicht jede Anwendung
-kann beide Formate gleichzeitig in ein einzelnes Dokumentelement übernehmen.
+Der allgemeine Kopier-Hotkey kopiert vorrangig den Text und überschreibt ihn nicht mit dem
+bereitliegenden Screenshot. Wenn kein Text vorhanden ist, kopiert derselbe Hotkey den Screenshot.
+Damit ist jederzeit eindeutig, welcher Inhalt gerade in die Zwischenablage geschrieben wird.
 
 ## 6. Online-Transkription einrichten
 

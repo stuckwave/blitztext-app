@@ -131,6 +131,24 @@
           <ComboBoxItem Content="speak-IT :) – Text rein. Emojis dazu." Tag="Emoji"/>
         </ComboBox>
         <StackPanel Orientation="Horizontal"><Button x:Name="RecordButton" Content="Aufnahme starten" Click="Record_Click" IsEnabled="False"/><Button Content="Text kopieren" Click="Copy_Click" Background="#343944" Foreground="White"/></StackPanel>
+        <Border x:Name="ScreenshotPanel" Visibility="Collapsed" Margin="0,8,0,4" Padding="10"
+                CornerRadius="8" Background="#1C1F26" BorderBrush="#343944" BorderThickness="1">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Width="100" Height="72" CornerRadius="5" ClipToBounds="True" Background="#111318">
+              <Image x:Name="ScreenshotPreview" Stretch="Uniform"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="Screenshot liegt in speak-IT bereit" FontWeight="SemiBold"/>
+              <TextBlock Text="Der Text bleibt in der Zwischenablage, bis du das Bild kopierst."
+                         Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,3,0,4"/>
+              <StackPanel Orientation="Horizontal">
+                <Button Content="Screenshot kopieren" Click="CopyScreenshot_Click"/>
+                <Button Content="Entfernen" Click="RemoveScreenshot_Click" Background="#343944" Foreground="White"/>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
       </StackPanel>
 
       <TextBox Grid.Row="4" x:Name="ResultText" Margin="0,10,0,12" Padding="12" AcceptsReturn="True"
