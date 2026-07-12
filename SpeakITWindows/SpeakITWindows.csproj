@@ -14,7 +14,7 @@
     <Company>central-ai.de</Company>
     <Authors>central-ai.de</Authors>
     <Copyright>Copyright © 2026 central-ai.de</Copyright>
-    <Version>0.7.2</Version>
+    <Version>0.7.3</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

@@ -12,8 +12,6 @@ using SpeakITWindows.Services;
 using Clipboard = System.Windows.Clipboard;
 using Color = System.Windows.Media.Color;
 using ComboBox = System.Windows.Controls.ComboBox;
-using DataFormats = System.Windows.DataFormats;
-using DataObject = System.Windows.DataObject;
 using Rectangle = System.Windows.Shapes.Rectangle;
 
 namespace SpeakITWindows;
@@ -265,22 +263,46 @@ public partial class MainWindow : Window
 
     private void CopyResult()
     {
-        if (string.IsNullOrWhiteSpace(ResultText.Text) && _capturedScreenshot is null) return;
+        if (!string.IsNullOrWhiteSpace(ResultText.Text))
+        {
+            CopyTextToClipboard("Text kopiert. Der Screenshot bleibt in speak-IT bereit.");
+            return;
+        }
+        if (_capturedScreenshot is not null) CopyScreenshotToClipboard();
+    }
+
+    private void CopyTextToClipboard(string successMessage = "Text kopiert.")
+    {
+        if (string.IsNullOrWhiteSpace(ResultText.Text)) return;
+        var text = ResultText.Text;
+        SetClipboardData(() =>
+        {
+            Clipboard.SetText(text, System.Windows.TextDataFormat.UnicodeText);
+            Clipboard.Flush();
+        }, successMessage);
+    }
+
+    private void CopyScreenshotToClipboard()
+    {
+        if (_capturedScreenshot is null) return;
+        SetClipboardData(() =>
+        {
+            Clipboard.SetImage(_capturedScreenshot);
+            Clipboard.Flush();
+        }, "Screenshot in die Zwischenablage kopiert.");
+    }
+
+    private void SetClipboardData(Action writeClipboard, string successMessage)
+    {
         try
         {
-            var data = new DataObject();
-            if (!string.IsNullOrWhiteSpace(ResultText.Text)) data.SetText(ResultText.Text, System.Windows.TextDataFormat.UnicodeText);
-            if (_capturedScreenshot is not null) data.SetImage(_capturedScreenshot);
-
             Exception? lastError = null;
             for (var attempt = 0; attempt < 5; attempt++)
             {
                 try
                 {
-                    Clipboard.SetDataObject(data, true);
-                    StatusText.Text = _capturedScreenshot is null
-                        ? "Text kopiert."
-                        : "Text und Screenshot wurden gemeinsam kopiert.";
+                    writeClipboard();
+                    StatusText.Text = successMessage;
                     return;
                 }
                 catch (COMException ex)
@@ -303,10 +325,25 @@ public partial class MainWindow : Window
         if (overlay.ShowDialog() == true && overlay.Result is not null)
         {
             _capturedScreenshot = overlay.Result;
-            StatusText.Text = "Screenshot gespeichert. Der Kopieren-Hotkey kombiniert ihn mit dem Transkript.";
+            ScreenshotPreview.Source = _capturedScreenshot;
+            ScreenshotPanel.Visibility = Visibility.Visible;
+            if (!string.IsNullOrWhiteSpace(ResultText.Text))
+                CopyTextToClipboard("Text ist in der Zwischenablage. Der Screenshot liegt in speak-IT bereit.");
+            else
+                StatusText.Text = "Screenshot liegt in speak-IT zum Kopieren bereit.";
         }
         else if (!string.IsNullOrWhiteSpace(overlay.ErrorMessage))
             StatusText.Text = $"Screenshot fehlgeschlagen: {overlay.ErrorMessage}";
+    }
+
+    private void CopyScreenshot_Click(object sender, RoutedEventArgs e) => CopyScreenshotToClipboard();
+
+    private void RemoveScreenshot_Click(object sender, RoutedEventArgs e)
+    {
+        _capturedScreenshot = null;
+        ScreenshotPreview.Source = null;
+        ScreenshotPanel.Visibility = Visibility.Collapsed;
+        StatusText.Text = "Screenshot entfernt.";
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
