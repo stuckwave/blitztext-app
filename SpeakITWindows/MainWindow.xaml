@@ -30,6 +30,7 @@
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="speak-IT" FontSize="30" FontWeight="Bold" Foreground="#FFCC33"/>
                 <TextBlock Text="Lokales und Online-Diktat für Windows" FontSize="15" Foreground="#E4E4E7"/>
+                <TextBlock Text="Eine App von www.central-ai.de" FontSize="12" Foreground="#FFCC33" Margin="0,5,0,0"/>
               </StackPanel>
             </StackPanel>
             <Button HorizontalAlignment="Right" VerticalAlignment="Top" Content="⚙ Einstellungen"
