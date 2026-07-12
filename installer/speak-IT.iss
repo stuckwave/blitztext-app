@@ -1,6 +1,7 @@
 #define MyAppName "speak-IT"
-#define MyAppVersion "0.7.1"
-#define MyAppPublisher "stuckwave"
+#define MyAppVersion "0.7.2"
+#define MyAppPublisher "central-ai.de"
+#define MyAppURL "https://www.central-ai.de"
 #define MyAppExeName "speak-IT.exe"
 #define PublishDir "..\SpeakITWindows\bin\Release\net10.0-windows\win-x64\publish"
 
@@ -8,7 +9,11 @@
 AppId={{8E8AA036-55EA-4A47-B1E1-B5E064D1BB7F}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion} – www.central-ai.de
 AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppURL}
+AppSupportURL={#MyAppURL}
+AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf}\speak-IT
 DefaultGroupName=speak-IT
 DisableProgramGroupPage=yes
@@ -23,11 +28,14 @@ DisableWelcomePage=no
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-UninstallDisplayName=speak-IT
+UninstallDisplayName=speak-IT – www.central-ai.de
 UninstallDisplayIcon={app}\{#MyAppExeName}
 SetupLogging=yes
 CloseApplications=yes
 SetupIconFile=..\SpeakITWindows\Assets\speak-IT.ico
+VersionInfoCompany=central-ai.de
+VersionInfoDescription=speak-IT von www.central-ai.de
+VersionInfoProductName=speak-IT
 WizardImageFile=..\SpeakITWindows\Assets\Branding\voice-to-text-hero.png
 WizardSmallImageFile=..\SpeakITWindows\Assets\Branding\speak-IT-logo.png
 

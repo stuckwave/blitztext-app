@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -107,7 +108,7 @@ public partial class MainWindow : Window
         _hotkeys?.Dispose();
         _hotkeys = new GlobalHotkeyService(new WindowInteropHelper(this).Handle, _settings);
         _hotkeys.WorkflowRequested += mode => Dispatcher.Invoke(async () => await ToggleRecordingAsync(mode));
-        _hotkeys.CopyResult += () => Dispatcher.Invoke(CopyResult);
+        _hotkeys.CopyResult += () => Dispatcher.BeginInvoke(CopyResult);
         _hotkeys.OpenSettings += () => Dispatcher.Invoke(OpenSettings);
         _hotkeys.ScreenshotRequested += () => Dispatcher.Invoke(CaptureScreenshot);
     }
@@ -265,11 +266,35 @@ public partial class MainWindow : Window
     private void CopyResult()
     {
         if (string.IsNullOrWhiteSpace(ResultText.Text) && _capturedScreenshot is null) return;
-        var data = new DataObject();
-        if (!string.IsNullOrWhiteSpace(ResultText.Text)) data.SetData(DataFormats.UnicodeText, ResultText.Text);
-        if (_capturedScreenshot is not null) data.SetData(DataFormats.Bitmap, _capturedScreenshot);
-        Clipboard.SetDataObject(data, true);
-        StatusText.Text = _capturedScreenshot is null ? "Text kopiert." : "Text und Screenshot wurden gemeinsam kopiert.";
+        try
+        {
+            var data = new DataObject();
+            if (!string.IsNullOrWhiteSpace(ResultText.Text)) data.SetText(ResultText.Text, System.Windows.TextDataFormat.UnicodeText);
+            if (_capturedScreenshot is not null) data.SetImage(_capturedScreenshot);
+
+            Exception? lastError = null;
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                try
+                {
+                    Clipboard.SetDataObject(data, true);
+                    StatusText.Text = _capturedScreenshot is null
+                        ? "Text kopiert."
+                        : "Text und Screenshot wurden gemeinsam kopiert.";
+                    return;
+                }
+                catch (COMException ex)
+                {
+                    lastError = ex;
+                    Thread.Sleep(40 * (attempt + 1));
+                }
+            }
+            throw new InvalidOperationException("Die Windows-Zwischenablage ist momentan belegt.", lastError);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Kopieren fehlgeschlagen: {ex.Message} Bitte erneut versuchen.";
+        }
     }
 
     private void CaptureScreenshot()
@@ -278,9 +303,10 @@ public partial class MainWindow : Window
         if (overlay.ShowDialog() == true && overlay.Result is not null)
         {
             _capturedScreenshot = overlay.Result;
-            Clipboard.SetImage(_capturedScreenshot);
-            StatusText.Text = "Screenshot gespeichert. Kopieren kombiniert ihn mit dem Transkript.";
+            StatusText.Text = "Screenshot gespeichert. Der Kopieren-Hotkey kombiniert ihn mit dem Transkript.";
         }
+        else if (!string.IsNullOrWhiteSpace(overlay.ErrorMessage))
+            StatusText.Text = $"Screenshot fehlgeschlagen: {overlay.ErrorMessage}";
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)

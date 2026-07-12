@@ -10,8 +10,11 @@
     <ApplicationIcon>Assets\speak-IT.ico</ApplicationIcon>
     <AssemblyName>speak-IT</AssemblyName>
     <Product>speak-IT</Product>
-    <Description>Lokales Diktat für Windows</Description>
-    <Version>0.7.1</Version>
+    <Description>speak-IT von www.central-ai.de – lokales und Online-Diktat für Windows</Description>
+    <Company>central-ai.de</Company>
+    <Authors>central-ai.de</Authors>
+    <Copyright>Copyright © 2026 central-ai.de</Copyright>
+    <Version>0.7.2</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

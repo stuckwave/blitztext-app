@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Point = System.Windows.Point;
 using Rectangle = System.Windows.Shapes.Rectangle;
 using MediaColor = System.Windows.Media.Color;
@@ -21,6 +22,7 @@ public sealed class ScreenshotSelectionWindow : Window
     private readonly Rectangle _selection = new() { Stroke = Brushes.Gold, StrokeThickness = 2, Fill = new SolidColorBrush(MediaColor.FromArgb(35, 255, 204, 51)) };
     private Point _start;
     public BitmapSource? Result { get; private set; }
+    public string? ErrorMessage { get; private set; }
 
     public ScreenshotSelectionWindow()
     {
@@ -42,15 +44,40 @@ public sealed class ScreenshotSelectionWindow : Window
     }
     private void Finish(object s, MouseButtonEventArgs e)
     {
-        ReleaseMouseCapture(); var p = e.GetPosition(this);
-        var x = (int)(Math.Min(_start.X, p.X) + Left); var y = (int)(Math.Min(_start.Y, p.Y) + Top);
-        var w = Math.Max(1, (int)Math.Abs(p.X - _start.X)); var h = Math.Max(1, (int)Math.Abs(p.Y - _start.Y));
-        Hide();
-        using var bitmap = new Bitmap(w, h); using (var g = Graphics.FromImage(bitmap)) g.CopyFromScreen(x, y, 0, 0, bitmap.Size);
-        var handle = bitmap.GetHbitmap();
-        try { Result = Imaging.CreateBitmapSourceFromHBitmap(handle, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()); Result.Freeze(); }
-        finally { DeleteObject(handle); }
-        DialogResult = true; Close();
+        ReleaseMouseCapture();
+        try
+        {
+            var end = e.GetPosition(this);
+            var startScreen = PointToScreen(_start);
+            var endScreen = PointToScreen(end);
+            var x = (int)Math.Floor(Math.Min(startScreen.X, endScreen.X));
+            var y = (int)Math.Floor(Math.Min(startScreen.Y, endScreen.Y));
+            var w = Math.Max(1, (int)Math.Ceiling(Math.Abs(endScreen.X - startScreen.X)));
+            var h = Math.Max(1, (int)Math.Ceiling(Math.Abs(endScreen.Y - startScreen.Y)));
+            Opacity = 0;
+            Cursor = Cursors.Arrow;
+            Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+            Thread.Sleep(60);
+
+            using var bitmap = new Bitmap(w, h);
+            using (var graphics = Graphics.FromImage(bitmap))
+                graphics.CopyFromScreen(x, y, 0, 0, bitmap.Size, CopyPixelOperation.SourceCopy);
+
+            var handle = bitmap.GetHbitmap();
+            try
+            {
+                Result = Imaging.CreateBitmapSourceFromHBitmap(
+                    handle, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                Result.Freeze();
+            }
+            finally { DeleteObject(handle); }
+            DialogResult = true;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            DialogResult = false;
+        }
     }
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr value);
 }
