@@ -1,4 +1,4 @@
-# speak-IT 0.7.3
+# speak-IT 0.7.4
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -20,6 +20,8 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 - Rechteckige Screenshot-Auswahl über einen eigenen Hotkey
 - Transkript sofort als Text in der Zwischenablage; Screenshot separat mit Vorschau in der App
 - Tray-Modus mit Schnellzugriff auf Aufnahme und Arbeitsmodi
+- Kompakte, frei positionierbare Leistenansicht, die auf Wunsch immer über anderen Anwendungen liegt
+- Eigener, frei belegbarer Ansichts-Hotkey für Großansicht, Leistenansicht und Tray
 - Verschlüsselte lokale Speicherung des OpenAI API-Keys mit Windows DPAPI
 - Grafischer Installationsassistent mit Prüfung der Visual-C++-Laufzeit
 - Update-Abfrage zur Übernahme vorhandener Einstellungen, Hotkeys und API-Zugangsdaten
@@ -50,6 +52,11 @@ Die Tasten sind Beispiele und können in den Einstellungen geändert werden:
 
 Der allgemeine Kopier-Hotkey kopiert den Text. Ist kein Text vorhanden, kopiert er stattdessen den
 bereitliegenden Screenshot.
+
+Der Ansichts-Hotkey wechselt bei aktiviertem Tray-Modus zyklisch zwischen Großansicht,
+Leistenansicht und Tray. Ohne Tray-Modus wechselt er zwischen Groß- und Leistenansicht. Die kompakte
+Leiste kann an ihrer freien Fläche verschoben werden; Position und Leistenansicht bleiben für den
+nächsten Start gespeichert.
 
 ## Onlinebetrieb
 

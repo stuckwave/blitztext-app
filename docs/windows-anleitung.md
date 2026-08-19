@@ -66,6 +66,7 @@ Kombination aus `Strg` und einer weiteren Taste vergeben:
 - Ergebnis kopieren
 - Screenshot aufnehmen
 - Einstellungen öffnen
+- Ansicht wechseln
 
 Beispiel: `Strg+A` für Aufnahme, `Strg+S` für Screenshot und `Strg+C` für Kopieren. Vermeide
 Doppelbelegungen und Kombinationen, die eine häufig genutzte Anwendung bereits global abfängt. Nach
@@ -103,7 +104,19 @@ Windows-Infobereich wechseln soll. Die globalen Hotkeys bleiben aktiv. Ein Doppe
 Tray-Symbol öffnet das Hauptfenster. Das Kontextmenü ermöglicht Aufnahme, Moduswahl, Öffnen und
 vollständiges Beenden.
 
-## 8. Lokale Daten und Deinstallation
+## 8. Leistenansicht und Ansichtswechsel
+
+Für eine dauerhaft sichtbare, platzsparende Bedienung besitzt speak-IT eine einzeilige
+Leistenansicht. Sie zeigt Status, Aufnahme, Kopieren, Screenshot, Einstellungen und den
+Ansichtswechsel. Die Leiste bleibt im Vordergrund und kann an der freien Fläche mit gedrückter linker
+Maustaste an eine beliebige Position gezogen werden. Position und aktive Leistenansicht werden
+gespeichert.
+
+Der frei belegbare Ansichts-Hotkey wechselt bei eingeschaltetem Tray-Modus in dieser Reihenfolge:
+**Großansicht → Leistenansicht → Tray → Großansicht**. Ist der Tray-Modus ausgeschaltet, wechselt er
+nur zwischen Groß- und Leistenansicht. Standardmäßig ist `Strg+F5` belegt.
+
+## 9. Lokale Daten und Deinstallation
 
 Benutzerdaten liegen unter `%LocalAppData%\speak-IT`:
 
@@ -117,7 +130,7 @@ Die normale Deinstallation entfernt das installierte Programm. Persönliche Date
 Offline-Modell können für eine spätere Installation erhalten bleiben. Wer alles löschen möchte,
 kann den genannten Ordner nach der Deinstallation manuell entfernen.
 
-## 9. Fehlerbehebung
+## 10. Fehlerbehebung
 
 ### Hotkey reagiert nicht
 

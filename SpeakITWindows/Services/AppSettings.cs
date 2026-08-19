@@ -18,5 +18,9 @@ public sealed class AppSettings
     public string CopyHotkey { get; set; } = "F11";
     public string SettingsHotkey { get; set; } = "F12";
     public string ScreenshotHotkey { get; set; } = "F6";
+    public string ViewHotkey { get; set; } = "F5";
     public bool TrayModeEnabled { get; set; }
+    public bool CompactViewEnabled { get; set; }
+    public double? CompactLeft { get; set; }
+    public double? CompactTop { get; set; }
 }

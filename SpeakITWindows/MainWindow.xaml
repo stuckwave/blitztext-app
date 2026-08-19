@@ -12,7 +12,8 @@
     </Style>
     <Style TargetType="ComboBox"><Setter Property="Padding" Value="7"/><Setter Property="Margin" Value="0,4,0,8"/></Style>
   </Window.Resources>
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <Grid>
+  <ScrollViewer x:Name="MainView" VerticalScrollBarVisibility="Auto">
     <Grid Margin="28">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -33,8 +34,11 @@
                 <TextBlock Text="Eine App von www.central-ai.de" FontSize="12" Foreground="#FFCC33" Margin="0,5,0,0"/>
               </StackPanel>
             </StackPanel>
-            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Content="⚙ Einstellungen"
-                    Background="#CC343944" Foreground="White" Click="Settings_Click"/>
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
+              <Button Content="▰ Leiste" Background="#CC343944" Foreground="White" Click="CompactView_Click"
+                      ToolTip="Kompakte Leistenansicht öffnen"/>
+              <Button Content="⚙ Einstellungen" Background="#CC343944" Foreground="White" Click="Settings_Click"/>
+            </StackPanel>
           </Grid>
         </Grid>
       </Border>
@@ -106,7 +110,7 @@
           <TextBlock Text="Windows-Shortcuts" FontWeight="SemiBold" Margin="0,8,0,6"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
-            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
             <TextBlock Text="speak-IT"/><ComboBox Grid.Column="1" x:Name="TranscriptionHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="1" Text="speak-IT+"/><ComboBox Grid.Row="1" Grid.Column="1" x:Name="ImproveHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="2" Text="speak-IT $%&amp;!"/><ComboBox Grid.Row="2" Grid.Column="1" x:Name="CalmHotkeyCombo" Width="82"/>
@@ -114,6 +118,7 @@
             <TextBlock Grid.Row="4" Text="Ergebnis kopieren"/><ComboBox Grid.Row="4" Grid.Column="1" x:Name="CopyHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="5" Text="Einstellungen öffnen"/><ComboBox Grid.Row="5" Grid.Column="1" x:Name="SettingsHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="6" Text="Screenshot aufnehmen"/><ComboBox Grid.Row="6" Grid.Column="1" x:Name="ScreenshotHotkeyCombo" Width="82"/>
+            <TextBlock Grid.Row="7" Text="Ansicht wechseln"/><ComboBox Grid.Row="7" Grid.Column="1" x:Name="ViewHotkeyCombo" Width="82"/>
           </Grid>
           <CheckBox x:Name="TrayModeCheck" Content="Tray-Modus: Minimieren und Schließen in den Infobereich"
                     Foreground="#F4F4F5" Margin="0,10,0,4"/>
@@ -157,4 +162,42 @@
       <TextBlock Grid.Row="5" x:Name="StatusText" Text="Bereit" Foreground="#A1A1AA" TextWrapping="Wrap"/>
     </Grid>
   </ScrollViewer>
+
+  <Border x:Name="CompactBar" Visibility="Collapsed" Margin="1" Padding="10,7"
+          CornerRadius="11" Background="#F2111318" BorderBrush="#4DFFCC33" BorderThickness="1"
+          MouseLeftButtonDown="CompactBar_MouseLeftButtonDown">
+    <Grid>
+      <Grid.Resources>
+        <Style x:Key="CompactButton" TargetType="Button">
+          <Setter Property="Height" Value="36"/><Setter Property="MinWidth" Value="38"/>
+          <Setter Property="Padding" Value="9,5"/><Setter Property="Margin" Value="5,0,0,0"/>
+          <Setter Property="FontSize" Value="13"/><Setter Property="ToolTipService.ShowDuration" Value="20000"/>
+        </Style>
+      </Grid.Resources>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Image Source="Assets/Branding/speak-IT-logo.png" Width="34" Height="34" Margin="0,0,9,0"/>
+        <Ellipse Width="9" Height="9" Fill="{Binding Fill, ElementName=StatusDot}" Margin="0,0,7,0"/>
+        <TextBlock Text="{Binding Text, ElementName=StatusHeadline}" FontWeight="SemiBold"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+      <TextBlock Grid.Column="1" Text="Zum Verschieben hier ziehen" Foreground="#71717A" FontSize="11"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Style="{StaticResource CompactButton}" Content="{Binding Content, ElementName=RecordButton}"
+                IsEnabled="{Binding IsEnabled, ElementName=RecordButton}" Click="Record_Click" ToolTip="Aufnahme starten oder stoppen"/>
+        <Button Style="{StaticResource CompactButton}" Content="Kopieren" Click="Copy_Click"
+                Background="#343944" Foreground="White" ToolTip="Text oder Screenshot kopieren"/>
+        <Button Style="{StaticResource CompactButton}" Content="▣" Click="CompactScreenshot_Click"
+                Background="#343944" Foreground="White" ToolTip="Screenshot aufnehmen"/>
+        <Button Style="{StaticResource CompactButton}" Content="⚙" Click="Settings_Click"
+                Background="#343944" Foreground="White" ToolTip="Einstellungen öffnen"/>
+        <Button Style="{StaticResource CompactButton}" Content="▢" Click="ToggleView_Click"
+                Background="#343944" Foreground="White" ToolTip="Zur nächsten Ansicht wechseln"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+  </Grid>
 </Window>
