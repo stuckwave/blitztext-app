@@ -18,6 +18,8 @@ namespace SpeakITWindows;
 
 public partial class MainWindow : Window
 {
+    private enum WindowView { Normal, Compact, Tray }
+
     private static readonly string[] AvailableHotkeys =
         [.. Enumerable.Range(1, 12).Select(i => $"F{i}"),
          .. Enumerable.Range('A', 26).Select(i => ((char)i).ToString()),
@@ -35,6 +37,11 @@ public partial class MainWindow : Window
     private bool _busy;
     private bool _allowExit;
     private BitmapSource? _capturedScreenshot;
+    private WindowView _currentView = WindowView.Normal;
+    private double _normalLeft;
+    private double _normalTop;
+    private double _normalWidth = 620;
+    private double _normalHeight = 740;
 
     public MainWindow()
     {
@@ -43,13 +50,19 @@ public partial class MainWindow : Window
         _settings = _settingsService.Load();
         OfflineModelCombo.ItemsSource = ModelManager.AvailableModels;
         _models.SelectedModelId = _settings.OfflineModel;
-        foreach (var combo in new[] { TranscriptionHotkeyCombo, ImproveHotkeyCombo, CalmHotkeyCombo, EmojiHotkeyCombo, CopyHotkeyCombo, SettingsHotkeyCombo, ScreenshotHotkeyCombo })
+        foreach (var combo in new[] { TranscriptionHotkeyCombo, ImproveHotkeyCombo, CalmHotkeyCombo, EmojiHotkeyCombo, CopyHotkeyCombo, SettingsHotkeyCombo, ScreenshotHotkeyCombo, ViewHotkeyCombo })
             combo.ItemsSource = AvailableHotkeys.Select(GlobalHotkeyService.DisplayName);
         LoadSettingsIntoControls();
         _waveTimer.Tick += (_, _) => AnimateWaveform();
         RefreshState();
         SourceInitialized += OnSourceInitialized;
         StateChanged += OnWindowStateChanged;
+        ContentRendered += (_, _) =>
+        {
+            _normalLeft = Left; _normalTop = Top;
+            _normalWidth = ActualWidth; _normalHeight = ActualHeight;
+            if (_settings.CompactViewEnabled) EnterCompactView();
+        };
         Closing += OnWindowClosing;
         Closed += (_, _) =>
         {
@@ -88,6 +101,7 @@ public partial class MainWindow : Window
         SelectHotkey(CopyHotkeyCombo, _settings.CopyHotkey);
         SelectHotkey(SettingsHotkeyCombo, _settings.SettingsHotkey);
         SelectHotkey(ScreenshotHotkeyCombo, _settings.ScreenshotHotkey);
+        SelectHotkey(ViewHotkeyCombo, _settings.ViewHotkey);
         TrayModeCheck.IsChecked = _settings.TrayModeEnabled;
         RefreshOnlineSettingsVisibility();
     }
@@ -109,6 +123,7 @@ public partial class MainWindow : Window
         _hotkeys.CopyResult += () => Dispatcher.BeginInvoke(CopyResult);
         _hotkeys.OpenSettings += () => Dispatcher.Invoke(OpenSettings);
         _hotkeys.ScreenshotRequested += () => Dispatcher.Invoke(CaptureScreenshot);
+        _hotkeys.ToggleViewRequested += () => Dispatcher.Invoke(ToggleWindowView);
     }
 
     private void RefreshState()
@@ -336,6 +351,8 @@ public partial class MainWindow : Window
             StatusText.Text = $"Screenshot fehlgeschlagen: {overlay.ErrorMessage}";
     }
 
+    private void CompactScreenshot_Click(object sender, RoutedEventArgs e) => CaptureScreenshot();
+
     private void CopyScreenshot_Click(object sender, RoutedEventArgs e) => CopyScreenshotToClipboard();
 
     private void RemoveScreenshot_Click(object sender, RoutedEventArgs e)
@@ -348,6 +365,12 @@ public partial class MainWindow : Window
 
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
+        if (_currentView == WindowView.Compact)
+        {
+            ShowNormalView();
+            SettingsPanel.Visibility = Visibility.Visible;
+            return;
+        }
         SettingsPanel.Visibility = SettingsPanel.Visibility == Visibility.Visible
             ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -356,6 +379,98 @@ public partial class MainWindow : Window
     {
         RestoreFromTray();
         SettingsPanel.Visibility = Visibility.Visible;
+    }
+
+    private void ToggleView_Click(object sender, RoutedEventArgs e) => ToggleWindowView();
+
+    private void CompactView_Click(object sender, RoutedEventArgs e) => EnterCompactView();
+
+    private void ToggleWindowView()
+    {
+        if (_currentView == WindowView.Tray || !IsVisible)
+        {
+            ShowNormalView();
+            return;
+        }
+
+        if (_currentView == WindowView.Normal)
+        {
+            EnterCompactView();
+            return;
+        }
+
+        if (_settings.TrayModeEnabled) MinimizeToTray();
+        else ShowNormalView();
+    }
+
+    private void EnterCompactView()
+    {
+        if (_currentView == WindowView.Normal)
+        {
+            _normalLeft = Left; _normalTop = Top;
+            _normalWidth = ActualWidth; _normalHeight = ActualHeight;
+        }
+
+        WindowState = WindowState.Normal;
+        MainView.Visibility = Visibility.Collapsed;
+        CompactBar.Visibility = Visibility.Visible;
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        MinWidth = 0; MinHeight = 0;
+        Width = 760; Height = 58;
+        Topmost = true;
+        ShowInTaskbar = true;
+        Show();
+
+        var left = _settings.CompactLeft ?? _normalLeft;
+        var top = _settings.CompactTop ?? _normalTop;
+        Left = Math.Clamp(left, SystemParameters.VirtualScreenLeft,
+            SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - Width);
+        Top = Math.Clamp(top, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - Height);
+        _currentView = WindowView.Compact;
+        _settings.CompactViewEnabled = true;
+        _settingsService.Save(_settings);
+        Activate();
+    }
+
+    private void ShowNormalView()
+    {
+        if (_currentView == WindowView.Compact) SaveCompactPosition();
+        Show();
+        WindowState = WindowState.Normal;
+        Topmost = false;
+        WindowStyle = WindowStyle.SingleBorderWindow;
+        ResizeMode = ResizeMode.CanResize;
+        MinWidth = 540; MinHeight = 600;
+        Width = Math.Max(620, _normalWidth); Height = Math.Max(600, _normalHeight);
+        Left = _normalLeft; Top = _normalTop;
+        CompactBar.Visibility = Visibility.Collapsed;
+        MainView.Visibility = Visibility.Visible;
+        ShowInTaskbar = true;
+        _currentView = WindowView.Normal;
+        _settings.CompactViewEnabled = false;
+        _settingsService.Save(_settings);
+        Activate();
+    }
+
+    private void CompactBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
+        try
+        {
+            DragMove();
+            SaveCompactPosition();
+        }
+        catch (InvalidOperationException) { }
+    }
+
+    private void SaveCompactPosition()
+    {
+        if (_currentView != WindowView.Compact) return;
+        _settings.CompactLeft = Left;
+        _settings.CompactTop = Top;
+        _settingsService.Save(_settings);
     }
 
     private Rectangle[] WaveBars => [WaveBar1, WaveBar2, WaveBar3, WaveBar4, WaveBar5, WaveBar6, WaveBar7];
@@ -384,10 +499,7 @@ public partial class MainWindow : Window
 
     private void RestoreFromTray()
     {
-        Show();
-        ShowInTaskbar = true;
-        WindowState = WindowState.Normal;
-        Activate();
+        ShowNormalView();
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)
@@ -397,6 +509,7 @@ public partial class MainWindow : Window
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
+        if (_currentView == WindowView.Compact) SaveCompactPosition();
         if (!_settings.TrayModeEnabled || _allowExit) return;
         e.Cancel = true;
         MinimizeToTray();
@@ -404,8 +517,10 @@ public partial class MainWindow : Window
 
     private void MinimizeToTray()
     {
+        if (_currentView == WindowView.Compact) SaveCompactPosition();
         Hide();
         ShowInTaskbar = false;
+        _currentView = WindowView.Tray;
         _tray?.ShowTrayHint();
     }
 
@@ -447,14 +562,14 @@ public partial class MainWindow : Window
         var selectedHotkeys = new[]
         {
             SelectedHotkey(TranscriptionHotkeyCombo), SelectedHotkey(ImproveHotkeyCombo), SelectedHotkey(CalmHotkeyCombo), SelectedHotkey(EmojiHotkeyCombo),
-            SelectedHotkey(CopyHotkeyCombo), SelectedHotkey(SettingsHotkeyCombo), SelectedHotkey(ScreenshotHotkeyCombo)
+            SelectedHotkey(CopyHotkeyCombo), SelectedHotkey(SettingsHotkeyCombo), SelectedHotkey(ScreenshotHotkeyCombo), SelectedHotkey(ViewHotkeyCombo)
         };
         if (selectedHotkeys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != selectedHotkeys.Length)
         {
             StatusText.Text = "Jede Aktion benötigt eine eigene Shortcut-Taste.";
             return;
         }
-        var previousHotkeys = new[] { _settings.TranscriptionHotkey, _settings.ImproveHotkey, _settings.CalmHotkey, _settings.EmojiHotkey, _settings.CopyHotkey, _settings.SettingsHotkey, _settings.ScreenshotHotkey };
+        var previousHotkeys = new[] { _settings.TranscriptionHotkey, _settings.ImproveHotkey, _settings.CalmHotkey, _settings.EmojiHotkey, _settings.CopyHotkey, _settings.SettingsHotkey, _settings.ScreenshotHotkey, _settings.ViewHotkey };
         _settings.Mode = ModeCombo.SelectedIndex == 1 ? TranscriptionMode.Online : TranscriptionMode.Offline;
         _settings.OfflineModel = _models.SelectedModel.Id;
         _settings.OnlineModel = (OnlineModelCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString()
@@ -463,6 +578,7 @@ public partial class MainWindow : Window
         _settings.CalmHotkey = selectedHotkeys[2]; _settings.EmojiHotkey = selectedHotkeys[3];
         _settings.CopyHotkey = selectedHotkeys[4]; _settings.SettingsHotkey = selectedHotkeys[5];
         _settings.ScreenshotHotkey = selectedHotkeys[6];
+        _settings.ViewHotkey = selectedHotkeys[7];
         _settings.TrayModeEnabled = TrayModeCheck.IsChecked == true;
         var key = ApiKeyBox.Password.Trim();
         if (string.IsNullOrWhiteSpace(key)) _credentials.DeleteApiKey(); else _credentials.SaveApiKey(key);
@@ -479,6 +595,7 @@ public partial class MainWindow : Window
             _settings.CalmHotkey = previousHotkeys[2]; _settings.EmojiHotkey = previousHotkeys[3];
             _settings.CopyHotkey = previousHotkeys[4]; _settings.SettingsHotkey = previousHotkeys[5];
             _settings.ScreenshotHotkey = previousHotkeys[6];
+            _settings.ViewHotkey = previousHotkeys[7];
             try { ActivateHotkeys(); } catch { /* The original shortcut may have become unavailable. */ }
             StatusText.Text = $"Shortcut konnte nicht registriert werden: {ex.Message}";
             return;

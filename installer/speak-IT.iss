@@ -1,5 +1,5 @@
 #define MyAppName "speak-IT"
-#define MyAppVersion "0.7.3"
+#define MyAppVersion "0.7.4"
 #define MyAppPublisher "central-ai.de"
 #define MyAppURL "https://www.central-ai.de"
 #define MyAppExeName "speak-IT.exe"
