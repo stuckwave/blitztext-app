@@ -17,4 +17,9 @@ if (-not $compiler) {
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $version = ([xml](Get-Content (Join-Path $root 'SpeakITWindows\SpeakITWindows.csproj'))).Project.PropertyGroup.Version | Select-Object -First 1
-Write-Host "Installer erstellt: $(Join-Path $root "artifacts\speak-IT-Setup-$version.exe")" -ForegroundColor Green
+$installer = Join-Path $root "artifacts\speak-IT-Setup-$version.exe"
+$checksumPath = "$installer.sha256"
+$checksum = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -LiteralPath $checksumPath -Value "$checksum  $(Split-Path -Leaf $installer)" -Encoding ascii
+Write-Host "Installer erstellt: $installer" -ForegroundColor Green
+Write-Host "Prüfsumme erstellt: $checksumPath" -ForegroundColor Green

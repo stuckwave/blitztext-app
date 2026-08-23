@@ -49,6 +49,19 @@ public sealed class ModelManager
         return File.Exists(path) && new FileInfo(path).Length >= model.ApproximateBytes * 0.85;
     }
 
+    public IReadOnlyList<WhisperModel> InstalledModels => AvailableModels.Where(IsModelInstalled).ToArray();
+
+    public long InstalledBytes => InstalledModels.Sum(model =>
+        new FileInfo(Path.Combine(ModelsDirectory, model.FileName)).Length);
+
+    public bool DeleteSelectedModel()
+    {
+        if (!File.Exists(ModelPath)) return false;
+        File.Delete(ModelPath);
+        File.Delete(ModelPath + ".download");
+        return true;
+    }
+
     public async Task DownloadAsync(IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         var model = SelectedModel;

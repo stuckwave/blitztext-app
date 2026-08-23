@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="speak-IT" Icon="Assets/speak-IT.ico" Width="620" Height="740" MinWidth="540" MinHeight="600"
-        WindowStartupLocation="CenterScreen" Background="#111318">
+        WindowStartupLocation="CenterScreen" Background="#111318"
+        PreviewKeyDown="MainWindow_PreviewKeyDown">
   <Window.Resources>
     <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F4F4F5"/></Style>
     <Style TargetType="Button">
@@ -35,6 +36,8 @@
               </StackPanel>
             </StackPanel>
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
+              <Button Content="? Hilfe" Background="#CC343944" Foreground="White" Click="Help_Click"
+                      ToolTip="Vollständige Hilfe öffnen (F1)"/>
               <Button Content="▰ Leiste" Background="#CC343944" Foreground="White" Click="CompactView_Click"
                       ToolTip="Kompakte Leistenansicht öffnen"/>
               <Button Content="⚙ Einstellungen" Background="#CC343944" Foreground="White" Click="Settings_Click"/>
@@ -95,6 +98,13 @@
             <TextBlock x:Name="OfflineModelHint" Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,0,0,6"/>
             <Button x:Name="SettingsDownloadButton" HorizontalAlignment="Left" Content="Ausgewähltes Modell herunterladen"
                     Click="DownloadModel_Click"/>
+            <TextBlock x:Name="HardwareStatusText" Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,4,0,3"/>
+            <WrapPanel>
+              <Button Content="Hardware prüfen" Click="CheckHardware_Click" Background="#343944" Foreground="White"/>
+              <Button Content="Empfehlung auswählen" Click="SelectRecommendedModel_Click"/>
+              <Button x:Name="DeleteModelButton" Content="Modell entfernen" Click="DeleteModel_Click"
+                      Background="#7F1D1D" Foreground="White"/>
+            </WrapPanel>
           </StackPanel>
           <StackPanel x:Name="OnlineSettings">
             <TextBlock Text="OpenAI API-Key"/>
@@ -107,10 +117,15 @@
             <TextBlock Text="Im Online-Modus wird die Aufnahme direkt an die OpenAI API gesendet. Es gibt keinen speak-IT-Server."
                        Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,0,0,6"/>
           </StackPanel>
+          <TextBlock Text="Sprachbefehle" FontWeight="SemiBold" Margin="0,8,0,4"/>
+          <CheckBox x:Name="VoiceCommandsCheck" Content="Gesprochene Befehle in Formatierung umwandeln"
+                    Foreground="#F4F4F5" Margin="0,2,0,4"/>
+          <TextBlock Text="Unterstützt: Punkt, Komma, Fragezeichen, Ausrufezeichen, Doppelpunkt, Semikolon, neue Zeile, neuer Absatz, Aufzählung beginnen/beenden, neuer Listenpunkt, lösche letzten Satz und lösche letztes Wort."
+                     Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,6"/>
           <TextBlock Text="Windows-Shortcuts" FontWeight="SemiBold" Margin="0,8,0,6"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
-            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
             <TextBlock Text="speak-IT"/><ComboBox Grid.Column="1" x:Name="TranscriptionHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="1" Text="speak-IT+"/><ComboBox Grid.Row="1" Grid.Column="1" x:Name="ImproveHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="2" Text="speak-IT $%&amp;!"/><ComboBox Grid.Row="2" Grid.Column="1" x:Name="CalmHotkeyCombo" Width="82"/>
@@ -119,11 +134,26 @@
             <TextBlock Grid.Row="5" Text="Einstellungen öffnen"/><ComboBox Grid.Row="5" Grid.Column="1" x:Name="SettingsHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="6" Text="Screenshot aufnehmen"/><ComboBox Grid.Row="6" Grid.Column="1" x:Name="ScreenshotHotkeyCombo" Width="82"/>
             <TextBlock Grid.Row="7" Text="Ansicht wechseln"/><ComboBox Grid.Row="7" Grid.Column="1" x:Name="ViewHotkeyCombo" Width="82"/>
+            <TextBlock Grid.Row="8" Text="Lokal/API wechseln"/><ComboBox Grid.Row="8" Grid.Column="1" x:Name="ModeSwitchHotkeyCombo" Width="82"/>
           </Grid>
           <CheckBox x:Name="TrayModeCheck" Content="Tray-Modus: Minimieren und Schließen in den Infobereich"
                     Foreground="#F4F4F5" Margin="0,10,0,4"/>
           <TextBlock Text="Im Tray-Modus bleiben Shortcuts und Aufnahme aktiv, während das Fenster ausgeblendet ist."
                      Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,4"/>
+          <CheckBox x:Name="AutostartCheck" Content="speak-IT automatisch mit Windows starten"
+                    Foreground="#F4F4F5" Margin="0,8,0,4"/>
+          <TextBlock Text="Startet speak-IT bei der Anmeldung für das aktuelle Windows-Benutzerkonto."
+                     Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,4"/>
+          <Separator Margin="0,10,0,10" Background="#343944"/>
+          <TextBlock Text="Updates" FontWeight="SemiBold" Margin="0,0,0,4"/>
+          <CheckBox x:Name="AutomaticUpdateCheck" Content="Beim Start automatisch nach Updates suchen"
+                    Foreground="#F4F4F5" Margin="0,2,0,4"/>
+          <TextBlock Text="Die Prüfung blockiert den Offlinebetrieb nicht. Downloads erfolgen erst nach Zustimmung und werden vor dem Start mit SHA-256 geprüft."
+                     Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,5"/>
+          <Button x:Name="CheckUpdateButton" HorizontalAlignment="Left" Content="Jetzt nach Updates suchen"
+                  Click="CheckForUpdates_Click" Background="#343944" Foreground="White"/>
+          <ProgressBar x:Name="UpdateProgress" Height="5" Minimum="0" Maximum="100" Visibility="Collapsed"/>
+          <TextBlock x:Name="UpdateStatusText" Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,4,0,4"/>
           <Button HorizontalAlignment="Left" Content="Einstellungen speichern" Click="SaveSettings_Click"/>
         </StackPanel>
       </Border>
@@ -190,10 +220,14 @@
                 IsEnabled="{Binding IsEnabled, ElementName=RecordButton}" Click="Record_Click" ToolTip="Aufnahme starten oder stoppen"/>
         <Button Style="{StaticResource CompactButton}" Content="Kopieren" Click="Copy_Click"
                 Background="#343944" Foreground="White" ToolTip="Text oder Screenshot kopieren"/>
+        <Button x:Name="CompactModeButton" Style="{StaticResource CompactButton}" Content="Lokal"
+                Click="ToggleTranscriptionMode_Click" ToolTip="Zwischen lokalem Whisper und API-Modell wechseln"/>
         <Button Style="{StaticResource CompactButton}" Content="▣" Click="CompactScreenshot_Click"
                 Background="#343944" Foreground="White" ToolTip="Screenshot aufnehmen"/>
         <Button Style="{StaticResource CompactButton}" Content="⚙" Click="Settings_Click"
                 Background="#343944" Foreground="White" ToolTip="Einstellungen öffnen"/>
+        <Button Style="{StaticResource CompactButton}" Content="?" Click="Help_Click"
+                Background="#343944" Foreground="White" ToolTip="Vollständige Hilfe öffnen (F1)"/>
         <Button Style="{StaticResource CompactButton}" Content="▢" Click="ToggleView_Click"
                 Background="#343944" Foreground="White" ToolTip="Zur nächsten Ansicht wechseln"/>
       </StackPanel>

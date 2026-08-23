@@ -8,6 +8,7 @@ public sealed class TrayIconService : IDisposable
     private readonly NotifyIcon _icon;
 
     public event Action? OpenRequested;
+    public event Action? HelpRequested;
     public event Action<WorkflowMode>? WorkflowRequested;
     public event Action? ExitRequested;
 
@@ -19,6 +20,8 @@ public sealed class TrayIconService : IDisposable
         menu.Items.Add("speak-IT+", null, (_, _) => WorkflowRequested?.Invoke(WorkflowMode.Improve));
         menu.Items.Add("speak-IT $%&!", null, (_, _) => WorkflowRequested?.Invoke(WorkflowMode.Calm));
         menu.Items.Add("speak-IT :)", null, (_, _) => WorkflowRequested?.Invoke(WorkflowMode.Emoji));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Hilfe", null, (_, _) => HelpRequested?.Invoke());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Beenden", null, (_, _) => ExitRequested?.Invoke());
 

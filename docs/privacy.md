@@ -14,6 +14,9 @@ anderen Anwendungen gelesen werden.
 Die drei Modi zur Textverbesserung benötigen derzeit auch nach einer lokalen Transkription die
 OpenAI API. Wer vollständig offline bleiben möchte, verwendet den unveränderten Modus **speak-IT**.
 
+Aktivierte Sprachbefehle werden lokal auf den bereits erkannten Text angewendet. Die Hardwareprüfung
+liest nur Arbeitsspeicher und Prozessoranzahl des Computers und überträgt diese Daten nicht.
+
 ## Windows: Onlinemodus und KI-Textmodi
 
 Bei Online-Transkription wird Audio direkt von der App an die OpenAI Audio Transcriptions API
@@ -27,7 +30,22 @@ für das aktuelle Benutzerkonto verschlüsselt. Hotkeys und sonstige Einstellung
 unter `%LocalAppData%\speak-IT\settings.json`. Offline-Modelle werden im Unterordner `models`
 gespeichert. API-Keys gehören niemals in Commits, Issues, Logs oder Screenshots.
 
+Bei aktiviertem Autostart hinterlegt speak-IT ausschließlich den Pfad zur ausführbaren App im
+Windows-Eintrag `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\speak-IT`. Der Eintrag gilt
+nur für das aktuelle Benutzerkonto, enthält keine Aufnahme- oder Zugangsdaten und wird beim
+Ausschalten der Funktion oder bei der Deinstallation entfernt.
+
 ## Updates
+
+Wenn die automatische oder manuelle Updateprüfung aktiv ist, fragt speak-IT die öffentliche
+Release-Schnittstelle von GitHub für `stuckwave/speak-IT` ab. Dabei wird kein Audio, Transkript,
+Screenshot, API-Key oder Hardwareprofil übertragen. GitHub erhält technisch bedingt die üblichen
+Verbindungsdaten. Ohne Internet schlägt diese optionale Prüfung still fehl und der Offlinebetrieb
+bleibt verfügbar.
+
+Installer werden erst nach Zustimmung geladen und nur nach erfolgreichem Vergleich mit der im
+Release veröffentlichten SHA-256-Prüfsumme angeboten. Geprüfte Dateien können unter
+`%LocalAppData%\speak-IT\updates` verbleiben.
 
 Der Windows-Installer fragt bei vorhandenen Einstellungen, ob Shortcuts, Einstellungen und API-Key
 übernommen werden sollen. Bei Ablehnung werden diese Dateien entfernt; Offline-Modelle bleiben

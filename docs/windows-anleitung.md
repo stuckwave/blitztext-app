@@ -1,12 +1,15 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.7.0 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.8.2 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
 Starte `speak-IT-Setup.exe` mit einem Windows-Benutzerkonto, das Installationen erlauben darf. Das
 Setup installiert die App standardmäßig unter `C:\Program Files\speak-IT` und kann eine
 Desktop-Verknüpfung anlegen.
+
+Unter **Zusätzliche Optionen** kannst du festlegen, ob speak-IT automatisch bei deiner nächsten
+Windows-Anmeldung starten soll. Diese Auswahl lässt sich später jederzeit in der App ändern.
 
 Vor der Installation wird die Microsoft Visual C++ v14 x64 Runtime geprüft. Fehlt sie, zeigt das
 Setup eine Erklärung und fragt vor Download und Installation nach. Der Download erfolgt über den
@@ -18,7 +21,7 @@ alten Ordner `%LocalAppData%\speake-it`. Du kannst entscheiden, ob Shortcuts, Ap
 der mit DPAPI verschlüsselte API-Key übernommen werden. Bei **Nein** werden nur `settings.json` und
 `credentials.dat` entfernt. Bereits geladene Modelle bleiben erhalten.
 
-Da Version 0.6.0 noch nicht code-signiert ist, kann Windows SmartScreen warnen. Prüfe Herkunft und
+Da speak-IT noch nicht code-signiert ist, kann Windows SmartScreen warnen. Prüfe Herkunft und
 Hash des Downloads. Eine Warnung bedeutet bei einem unsignierten Eigenbau nicht automatisch, dass
 Schadsoftware gefunden wurde.
 
@@ -37,6 +40,11 @@ Klicke auf den Downloadknopf für das ausgewählte Modell. Große Modelle werden
 zusätzlichen Bestätigung geladen. Jedes Modell erhält eine eigene Datei unter
 `%LocalAppData%\speak-IT\models`, sodass mehrere Varianten parallel installiert bleiben und später
 ohne neuen Download gewechselt werden können.
+
+Mit **Hardware prüfen** zeigt speak-IT den erkannten Arbeitsspeicher und die Anzahl logischer
+Prozessoren an. **Empfehlung auswählen** wählt daraus ein sinnvolles Whisper-Modell. Installierte
+Modelle werden zusammen mit ihrem Speicherbedarf aufgelistet und können mit **Modell entfernen**
+nach einer Sicherheitsabfrage gelöscht werden.
 
 Nach dem Download funktionieren Aufnahme und Transkription offline. Für den Modell-Download selbst
 und für spätere Online-KI-Funktionen wird weiterhin Internet benötigt.
@@ -57,6 +65,18 @@ weiterverarbeitet.
 Der erste Modus kann vollständig offline arbeiten. Die drei umformulierenden Modi benötigen derzeit
 einen OpenAI API-Key und Internetzugang, weil der transkribierte Text an die OpenAI API gesendet wird.
 
+### Sprachbefehle
+
+In den Einstellungen können gesprochene Formatierungsbefehle aktiviert oder deaktiviert werden.
+Die Verarbeitung findet nach der Transkription lokal statt. Unterstützt werden:
+
+- `Punkt`, `Komma`, `Fragezeichen`, `Ausrufezeichen`, `Doppelpunkt` und `Semikolon`
+- `neue Zeile` und `neuer Absatz`
+- `Aufzählung beginnen`, `neuer Listenpunkt` und `Aufzählung beenden`
+- `lösche letzten Satz` und `lösche letztes Wort`
+
+Wer eines dieser Wörter wörtlich diktieren möchte, kann die Funktion vorübergehend ausschalten.
+
 ## 4. Hotkeys konfigurieren
 
 Öffne die Einstellungen über die App oder den dafür belegten Hotkey. Für jede Aktion wird genau eine
@@ -67,6 +87,7 @@ Kombination aus `Strg` und einer weiteren Taste vergeben:
 - Screenshot aufnehmen
 - Einstellungen öffnen
 - Ansicht wechseln
+- zwischen lokalem Whisper und API-Modell wechseln
 
 Beispiel: `Strg+A` für Aufnahme, `Strg+S` für Screenshot und `Strg+C` für Kopieren. Vermeide
 Doppelbelegungen und Kombinationen, die eine häufig genutzte Anwendung bereits global abfängt. Nach
@@ -104,6 +125,17 @@ Windows-Infobereich wechseln soll. Die globalen Hotkeys bleiben aktiv. Ein Doppe
 Tray-Symbol öffnet das Hauptfenster. Das Kontextmenü ermöglicht Aufnahme, Moduswahl, Öffnen und
 vollständiges Beenden.
 
+### Autostart mit Windows
+
+Aktiviere in den Einstellungen **speak-IT automatisch mit Windows starten**, damit die App nach der
+Anmeldung am aktuellen Windows-Benutzerkonto automatisch geöffnet wird. Die Funktion benötigt keine
+Administratorrechte und gilt nicht für andere Benutzerkonten des Computers. Nach dem Speichern
+bestätigt die Statuszeile, ob Autostart ein- oder ausgeschaltet ist.
+
+Beim Ausschalten entfernt speak-IT seinen Autostart-Eintrag wieder. Auch eine normale
+Deinstallation entfernt den Eintrag. In Verbindung mit dem Tray-Modus kann speak-IT nach dem
+Windows-Start platzsparend im Hintergrund genutzt werden.
+
 ## 8. Leistenansicht und Ansichtswechsel
 
 Für eine dauerhaft sichtbare, platzsparende Bedienung besitzt speak-IT eine einzeilige
@@ -116,7 +148,35 @@ Der frei belegbare Ansichts-Hotkey wechselt bei eingeschaltetem Tray-Modus in di
 **Großansicht → Leistenansicht → Tray → Großansicht**. Ist der Tray-Modus ausgeschaltet, wechselt er
 nur zwischen Groß- und Leistenansicht. Standardmäßig ist `Strg+F5` belegt.
 
-## 9. Lokale Daten und Deinstallation
+Die Leistenansicht zeigt außerdem eine Schaltfläche **Lokal** oder **API** für den aktiven
+Transkriptionsmodus. Ein Klick darauf oder der frei belegbare Modellwechsel-Hotkey schaltet direkt
+zum jeweils anderen Modus. Standardmäßig ist `Strg+F4` belegt. Die Auswahl wird sofort gespeichert;
+während einer laufenden Aufnahme oder Verarbeitung ist der Wechsel gesperrt.
+
+## 9. Integrierte Hilfe
+
+Öffne die vollständige Hilfe über **? Hilfe** im Hauptfenster, über **?** in der Leistenansicht,
+über **Hilfe** im Kontextmenü des Tray-Symbols oder jederzeit mit `F1`, solange ein speak-IT-Fenster
+aktiv ist. Links wählst du ein Kapitel aus. Das Suchfeld oben rechts filtert Kapitel nach Begriffen
+aus Überschrift und Inhalt. Ein neuer Suchbegriff zeigt sofort die passenden Themen.
+
+Die integrierte Hilfe und diese Projektanleitung verwenden dieselbe Quelldatei
+`docs/windows-anleitung.md`. Deshalb gibt es keine getrennte, möglicherweise veraltete Hilfekopie.
+Bei jeder Änderung an Bedienung, Einstellungen, Installation, Datenverarbeitung oder
+Fehlerbehebung muss diese Datei im selben Pull Request angepasst werden. Beim nächsten Build wird
+die aktualisierte Fassung automatisch in speak-IT eingebettet.
+
+## 10. Updates
+
+speak-IT kann beim Start im Hintergrund das neueste GitHub Release prüfen. Ohne Internet läuft die
+App normal offline weiter. Alternativ lässt sich die Prüfung in den Einstellungen abschalten oder
+manuell starten. Download und Installation benötigen jeweils eine ausdrückliche Zustimmung.
+
+Ein Update wird nur ausführbar bereitgestellt, wenn das Release neben dem Installer eine passende
+`.sha256`-Datei enthält und die berechnete SHA-256-Prüfsumme übereinstimmt. Geprüfte Downloads liegen
+vorübergehend unter `%LocalAppData%\speak-IT\updates`.
+
+## 11. Lokale Daten und Deinstallation
 
 Benutzerdaten liegen unter `%LocalAppData%\speak-IT`:
 
@@ -124,13 +184,15 @@ Benutzerdaten liegen unter `%LocalAppData%\speak-IT`:
 settings.json                 App-Einstellungen und Hotkeys
 credentials.dat              mit DPAPI verschlüsselter API-Key
 models\ggml-*.bin             installierte lokale Whisper-Modelle
+updates\                       geprüfte, heruntergeladene Installer
+Windows-Registry              optionaler Autostart-Eintrag unter HKCU\…\Run\speak-IT
 ```
 
 Die normale Deinstallation entfernt das installierte Programm. Persönliche Daten und das große
 Offline-Modell können für eine spätere Installation erhalten bleiben. Wer alles löschen möchte,
 kann den genannten Ordner nach der Deinstallation manuell entfernen.
 
-## 10. Fehlerbehebung
+## 12. Fehlerbehebung
 
 ### Hotkey reagiert nicht
 
@@ -159,10 +221,12 @@ ist davon unabhängig.
 
 ### Screenshot wird nicht wie erwartet eingefügt
 
-Die Zwischenablage enthält Text und Bild als Alternativen. Die Zielanwendung entscheidet, welches
-Format sie einfügt. Teste das Bild beispielsweise in Paint und den Text in Editor/Notepad.
+Der allgemeine Kopier-Hotkey legt vorhandenen Text in die Zwischenablage. Ein aufgenommener
+Screenshot bleibt separat in der Vorschau der App bereit. Kopiere ihn dort mit
+**Screenshot kopieren** und teste ihn beispielsweise in Paint. Ist kein Text vorhanden, kann der
+allgemeine Kopier-Hotkey stattdessen den bereitliegenden Screenshot kopieren.
 
-## 10. Aus dem Quellcode bauen
+## 13. Aus dem Quellcode bauen
 
 Benötigt werden Windows 10/11 x64, das .NET 10 SDK und optional Inno Setup 6.
 
@@ -191,5 +255,5 @@ Grafischen Installer erstellen:
 .\build-speak-IT-installer.ps1
 ```
 
-Der Installer liegt danach unter `artifacts\speak-IT-Setup.exe`. Vor einer öffentlichen,
+Installer und Prüfsumme liegen danach versionsbezogen unter `artifacts`. Vor einer öffentlichen,
 vertrauenswürdigen Verteilung sollte die EXE mit einem Code-Signing-Zertifikat signiert werden.

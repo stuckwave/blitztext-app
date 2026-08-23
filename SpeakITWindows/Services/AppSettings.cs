@@ -19,7 +19,11 @@ public sealed class AppSettings
     public string SettingsHotkey { get; set; } = "F12";
     public string ScreenshotHotkey { get; set; } = "F6";
     public string ViewHotkey { get; set; } = "F5";
+    public string ModeSwitchHotkey { get; set; } = "F4";
     public bool TrayModeEnabled { get; set; }
+    public bool StartWithWindowsEnabled { get; set; }
+    public bool VoiceCommandsEnabled { get; set; } = true;
+    public bool AutomaticUpdateCheckEnabled { get; set; } = true;
     public bool CompactViewEnabled { get; set; }
     public double? CompactLeft { get; set; }
     public double? CompactTop { get; set; }
