@@ -15,6 +15,7 @@ public sealed class GlobalHotkeyService : IDisposable
     public event Action? OpenSettings;
     public event Action? ScreenshotRequested;
     public event Action? ToggleViewRequested;
+    public event Action? ToggleTranscriptionModeRequested;
 
     public GlobalHotkeyService(IntPtr handle, AppSettings s)
     {
@@ -28,6 +29,7 @@ public sealed class GlobalHotkeyService : IDisposable
             Register(5, s.CopyHotkey); Register(6, s.SettingsHotkey);
             Register(7, s.ScreenshotHotkey);
             Register(8, s.ViewHotkey);
+            Register(9, s.ModeSwitchHotkey);
         }
         catch { Dispose(); throw; }
     }
@@ -54,10 +56,11 @@ public sealed class GlobalHotkeyService : IDisposable
             case 6: OpenSettings?.Invoke(); break;
             case 7: ScreenshotRequested?.Invoke(); break;
             case 8: ToggleViewRequested?.Invoke(); break;
+            case 9: ToggleTranscriptionModeRequested?.Invoke(); break;
         }
         return IntPtr.Zero;
     }
-    public void Dispose() { for (var i = 1; i <= 8; i++) UnregisterHotKey(_handle, i); _source.RemoveHook(WndProc); }
+    public void Dispose() { for (var i = 1; i <= 9; i++) UnregisterHotKey(_handle, i); _source.RemoveHook(WndProc); }
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint key);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr h, int id);
 }

@@ -1,4 +1,4 @@
-# speak-IT 0.7.4
+# speak-IT 0.8.2
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -12,6 +12,9 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 
 ## Funktionen
 
+- integrierte, durchsuchbare Vollhilfe mit Kapitelübersicht; erreichbar per `F1`, Hauptfenster,
+  Leistenansicht und Tray-Menü
+
 - Offline-Transkription mit Whisper.net/whisper.cpp und frei wählbaren Modellen Tiny, Base, Small,
   Medium und Large v3 Turbo; installierte Modelle können offline gewechselt werden
 - Optionale Online-Transkription mit `gpt-4o-mini-transcribe` oder `gpt-4o-transcribe`
@@ -20,8 +23,14 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 - Rechteckige Screenshot-Auswahl über einen eigenen Hotkey
 - Transkript sofort als Text in der Zwischenablage; Screenshot separat mit Vorschau in der App
 - Tray-Modus mit Schnellzugriff auf Aufnahme und Arbeitsmodi
+- Optionaler Autostart mit Windows, auswählbar im Installer und jederzeit in den Einstellungen
 - Kompakte, frei positionierbare Leistenansicht, die auf Wunsch immer über anderen Anwendungen liegt
 - Eigener, frei belegbarer Ansichts-Hotkey für Großansicht, Leistenansicht und Tray
+- Frei belegbarer Hotkey und Schnellleisten-Schalter für den Wechsel zwischen lokalem und API-Modell
+- Optionale deutsche Sprachbefehle für Satzzeichen, Absätze, Listen und Korrekturen
+- Hardwarebasierte Whisper-Empfehlung sowie Übersicht und Entfernen installierter Modelle
+- Automatische oder manuelle Updateprüfung mit Zustimmung vor Download und Installation
+- SHA-256-Prüfung jedes über die App geladenen Installers
 - Verschlüsselte lokale Speicherung des OpenAI API-Keys mit Windows DPAPI
 - Grafischer Installationsassistent mit Prüfung der Visual-C++-Laufzeit
 - Update-Abfrage zur Übernahme vorhandener Einstellungen, Hotkeys und API-Zugangsdaten
@@ -58,6 +67,14 @@ Leistenansicht und Tray. Ohne Tray-Modus wechselt er zwischen Groß- und Leisten
 Leiste kann an ihrer freien Fläche verschoben werden; Position und Leistenansicht bleiben für den
 nächsten Start gespeichert.
 
+Mit dem Modellwechsel-Hotkey – standardmäßig `Strg+F4` – oder der Schaltfläche **Lokal/API** in der
+Leistenansicht kann direkt zwischen dem ausgewählten lokalen Whisper-Modell und dem ausgewählten
+OpenAI-Transkriptionsmodell gewechselt werden. Die Auswahl wird sofort gespeichert.
+
+Bei eingeschalteten Sprachbefehlen werden beispielsweise „Punkt“, „neuer Absatz“, „neuer
+Listenpunkt“, „lösche letzten Satz“ und „lösche letztes Wort“ direkt lokal in Formatierung oder
+Korrekturen umgewandelt.
+
 ## Onlinebetrieb
 
 Online-Transkription und die drei KI-Textmodi benötigen einen eigenen OpenAI API-Key. Der Schlüssel
@@ -88,7 +105,8 @@ Installer erstellen:
 .\build-speak-IT-installer.ps1
 ```
 
-Das Ergebnis liegt versionsbezogen unter `artifacts\speak-IT-Setup-<Version>.exe`. Build-Ausgaben werden nicht versioniert;
+Das Ergebnis liegt versionsbezogen unter `artifacts\speak-IT-Setup-<Version>.exe`; daneben wird eine
+passende `.sha256`-Datei für sichere App-Updates erzeugt. Build-Ausgaben werden nicht versioniert;
 Binärdownloads sollen über GitHub Releases bereitgestellt werden.
 
 ## Dokumentation

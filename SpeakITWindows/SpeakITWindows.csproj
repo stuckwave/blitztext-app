@@ -14,7 +14,7 @@
     <Company>central-ai.de</Company>
     <Authors>central-ai.de</Authors>
     <Copyright>Copyright © 2026 central-ai.de</Copyright>
-    <Version>0.7.4</Version>
+    <Version>0.8.2</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -31,6 +31,7 @@
   <ItemGroup>
     <Resource Include="Assets\speak-IT.ico" />
     <Resource Include="Assets\Branding\*.png" />
+    <Resource Include="..\docs\windows-anleitung.md" Link="Help\windows-anleitung.md" />
   </ItemGroup>
 
 </Project>

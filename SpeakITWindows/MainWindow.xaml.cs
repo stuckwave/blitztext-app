@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -28,9 +29,12 @@ public partial class MainWindow : Window
     private readonly ModelManager _models = new();
     private readonly SettingsService _settingsService = new();
     private readonly CredentialService _credentials = new();
+    private readonly UpdateService _updates = new();
+    private readonly AutostartService _autostart = new();
     private AppSettings _settings;
     private GlobalHotkeyService? _hotkeys;
     private TrayIconService? _tray;
+    private HelpWindow? _helpWindow;
     private readonly DispatcherTimer _waveTimer = new() { Interval = TimeSpan.FromMilliseconds(90) };
     private readonly Random _random = new();
     private bool _recording;
@@ -42,6 +46,8 @@ public partial class MainWindow : Window
     private double _normalTop;
     private double _normalWidth = 620;
     private double _normalHeight = 740;
+    private HardwareProfile? _hardwareProfile;
+    private bool _updateCheckRunning;
 
     public MainWindow()
     {
@@ -50,7 +56,7 @@ public partial class MainWindow : Window
         _settings = _settingsService.Load();
         OfflineModelCombo.ItemsSource = ModelManager.AvailableModels;
         _models.SelectedModelId = _settings.OfflineModel;
-        foreach (var combo in new[] { TranscriptionHotkeyCombo, ImproveHotkeyCombo, CalmHotkeyCombo, EmojiHotkeyCombo, CopyHotkeyCombo, SettingsHotkeyCombo, ScreenshotHotkeyCombo, ViewHotkeyCombo })
+        foreach (var combo in new[] { TranscriptionHotkeyCombo, ImproveHotkeyCombo, CalmHotkeyCombo, EmojiHotkeyCombo, CopyHotkeyCombo, SettingsHotkeyCombo, ScreenshotHotkeyCombo, ViewHotkeyCombo, ModeSwitchHotkeyCombo })
             combo.ItemsSource = AvailableHotkeys.Select(GlobalHotkeyService.DisplayName);
         LoadSettingsIntoControls();
         _waveTimer.Tick += (_, _) => AnimateWaveform();
@@ -62,6 +68,10 @@ public partial class MainWindow : Window
             _normalLeft = Left; _normalTop = Top;
             _normalWidth = ActualWidth; _normalHeight = ActualHeight;
             if (_settings.CompactViewEnabled) EnterCompactView();
+        };
+        Loaded += async (_, _) =>
+        {
+            if (_settings.AutomaticUpdateCheckEnabled) await CheckForUpdatesAsync(false);
         };
         Closing += OnWindowClosing;
         Closed += (_, _) =>
@@ -102,7 +112,21 @@ public partial class MainWindow : Window
         SelectHotkey(SettingsHotkeyCombo, _settings.SettingsHotkey);
         SelectHotkey(ScreenshotHotkeyCombo, _settings.ScreenshotHotkey);
         SelectHotkey(ViewHotkeyCombo, _settings.ViewHotkey);
+        SelectHotkey(ModeSwitchHotkeyCombo, _settings.ModeSwitchHotkey);
         TrayModeCheck.IsChecked = _settings.TrayModeEnabled;
+        try
+        {
+            AutostartCheck.IsChecked = _autostart.IsEnabled;
+            _settings.StartWithWindowsEnabled = AutostartCheck.IsChecked == true;
+        }
+        catch
+        {
+            AutostartCheck.IsChecked = false;
+        }
+        VoiceCommandsCheck.IsChecked = _settings.VoiceCommandsEnabled;
+        AutomaticUpdateCheck.IsChecked = _settings.AutomaticUpdateCheckEnabled;
+        _hardwareProfile = HardwareProfileService.Detect();
+        RefreshHardwareStatus();
         RefreshOnlineSettingsVisibility();
     }
 
@@ -124,10 +148,16 @@ public partial class MainWindow : Window
         _hotkeys.OpenSettings += () => Dispatcher.Invoke(OpenSettings);
         _hotkeys.ScreenshotRequested += () => Dispatcher.Invoke(CaptureScreenshot);
         _hotkeys.ToggleViewRequested += () => Dispatcher.Invoke(ToggleWindowView);
+        _hotkeys.ToggleTranscriptionModeRequested += () => Dispatcher.Invoke(ToggleTranscriptionMode);
     }
 
     private void RefreshState()
     {
+        CompactModeButton.Content = _settings.Mode == TranscriptionMode.Offline ? "Lokal" : "API";
+        CompactModeButton.Background = new SolidColorBrush(_settings.Mode == TranscriptionMode.Offline
+            ? Color.FromRgb(52, 57, 68) : Color.FromRgb(255, 204, 51));
+        CompactModeButton.Foreground = new SolidColorBrush(_settings.Mode == TranscriptionMode.Offline
+            ? Color.FromRgb(255, 255, 255) : Color.FromRgb(17, 19, 24));
         if (!_recording && !_busy)
         {
             StatusHeadline.Text = "Bereit";
@@ -187,6 +217,7 @@ public partial class MainWindow : Window
             DownloadProgress.Visibility = Visibility.Collapsed;
             DownloadButton.IsEnabled = true;
             SettingsDownloadButton.IsEnabled = true;
+            RefreshHardwareStatus();
             RefreshState();
         }
     }
@@ -251,6 +282,9 @@ public partial class MainWindow : Window
                 ResultText.Text = await new OnlineTranscriptionService()
                     .TranscribeAsync(audioPath, apiKey, _settings.OnlineModel);
             }
+
+            if (_settings.VoiceCommandsEnabled)
+                ResultText.Text = VoiceCommandProcessor.Process(ResultText.Text);
 
             if (_activeWorkflow != WorkflowMode.Transcription)
             {
@@ -353,6 +387,27 @@ public partial class MainWindow : Window
 
     private void CompactScreenshot_Click(object sender, RoutedEventArgs e) => CaptureScreenshot();
 
+    private void ToggleTranscriptionMode_Click(object sender, RoutedEventArgs e) => ToggleTranscriptionMode();
+
+    private void ToggleTranscriptionMode()
+    {
+        if (_recording || _busy)
+        {
+            StatusText.Text = "Der Transkriptionsmodus kann während einer Aufnahme oder Verarbeitung nicht gewechselt werden.";
+            return;
+        }
+
+        _settings.Mode = _settings.Mode == TranscriptionMode.Offline
+            ? TranscriptionMode.Online : TranscriptionMode.Offline;
+        ModeCombo.SelectedIndex = _settings.Mode == TranscriptionMode.Offline ? 0 : 1;
+        _settingsService.Save(_settings);
+        RefreshOnlineSettingsVisibility();
+        RefreshState();
+        StatusText.Text = _settings.Mode == TranscriptionMode.Offline
+            ? "Lokales Whisper-Modell aktiviert."
+            : "API-Modell aktiviert.";
+    }
+
     private void CopyScreenshot_Click(object sender, RoutedEventArgs e) => CopyScreenshotToClipboard();
 
     private void RemoveScreenshot_Click(object sender, RoutedEventArgs e)
@@ -373,6 +428,32 @@ public partial class MainWindow : Window
         }
         SettingsPanel.Visibility = SettingsPanel.Visibility == Visibility.Visible
             ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void Help_Click(object sender, RoutedEventArgs e) => OpenHelp();
+
+    private void MainWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.F1) return;
+        e.Handled = true;
+        OpenHelp();
+    }
+
+    private void OpenHelp()
+    {
+        if (_helpWindow is { IsLoaded: true })
+        {
+            if (_helpWindow.WindowState == WindowState.Minimized)
+                _helpWindow.WindowState = WindowState.Normal;
+            _helpWindow.Show();
+            _helpWindow.Activate();
+            return;
+        }
+
+        _helpWindow = new HelpWindow();
+        _helpWindow.Closed += (_, _) => _helpWindow = null;
+        _helpWindow.Show();
+        _helpWindow.Activate();
     }
 
     private void OpenSettings()
@@ -493,6 +574,7 @@ public partial class MainWindow : Window
         if (!_settings.TrayModeEnabled) return;
         _tray = new TrayIconService();
         _tray.OpenRequested += () => Dispatcher.Invoke(RestoreFromTray);
+        _tray.HelpRequested += () => Dispatcher.Invoke(OpenHelp);
         _tray.WorkflowRequested += mode => Dispatcher.Invoke(async () => await ToggleRecordingAsync(mode));
         _tray.ExitRequested += () => Dispatcher.Invoke(ExitApplication);
     }
@@ -533,6 +615,108 @@ public partial class MainWindow : Window
 
     private void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshOnlineSettingsVisibility();
 
+    private void CheckHardware_Click(object sender, RoutedEventArgs e)
+    {
+        _hardwareProfile = HardwareProfileService.Detect();
+        RefreshHardwareStatus();
+        StatusText.Text = "Hardware wurde geprüft.";
+    }
+
+    private void SelectRecommendedModel_Click(object sender, RoutedEventArgs e)
+    {
+        _hardwareProfile ??= HardwareProfileService.Detect();
+        OfflineModelCombo.SelectedItem = _hardwareProfile.RecommendedModel;
+        StatusText.Text = $"{_hardwareProfile.RecommendedModel.DisplayName} wurde als Hardwareempfehlung ausgewählt.";
+    }
+
+    private void DeleteModel_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_models.IsInstalled) return;
+        if (System.Windows.MessageBox.Show(
+            $"{_models.SelectedModel.DisplayName} wirklich von diesem Computer entfernen? Das Modell kann später erneut heruntergeladen werden.",
+            "Whisper-Modell entfernen", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try
+        {
+            _models.DeleteSelectedModel();
+            StatusText.Text = $"{_models.SelectedModel.DisplayName} wurde entfernt.";
+            RefreshHardwareStatus();
+            OfflineModelCombo_SelectionChanged(OfflineModelCombo, new SelectionChangedEventArgs(
+                Selector.SelectionChangedEvent, Array.Empty<object>(), Array.Empty<object>()));
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Modell konnte nicht entfernt werden: {ex.Message}";
+        }
+    }
+
+    private void RefreshHardwareStatus()
+    {
+        if (HardwareStatusText is null) return;
+        _hardwareProfile ??= HardwareProfileService.Detect();
+        var installed = _models.InstalledModels;
+        var installedText = installed.Count == 0
+            ? "Keine lokalen Modelle installiert."
+            : $"Installiert: {string.Join(", ", installed.Select(model => model.DisplayName))} ({FormatBytes(_models.InstalledBytes)}).";
+        HardwareStatusText.Text = $"{_hardwareProfile.Summary}. {installedText}";
+        if (DeleteModelButton is not null)
+            DeleteModelButton.Visibility = _models.IsInstalled ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string FormatBytes(long bytes) => bytes >= 1_000_000_000
+        ? $"{bytes / 1_000_000_000d:0.0} GB"
+        : $"{bytes / 1_000_000d:0} MB";
+
+    private async void CheckForUpdates_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
+
+    private async Task CheckForUpdatesAsync(bool interactive)
+    {
+        if (_updateCheckRunning) return;
+        _updateCheckRunning = true;
+        CheckUpdateButton.IsEnabled = false;
+        UpdateStatusText.Text = "Update wird geprüft …";
+        try
+        {
+            var update = await _updates.CheckAsync();
+            if (update is null)
+            {
+                UpdateStatusText.Text = $"speak-IT {UpdateService.VersionLabel(_updates.CurrentVersion)} ist aktuell.";
+                return;
+            }
+
+            UpdateStatusText.Text = $"speak-IT {UpdateService.VersionLabel(update.Version)} ist verfügbar.";
+            var answer = System.Windows.MessageBox.Show(
+                $"speak-IT {UpdateService.VersionLabel(update.Version)} ist verfügbar. Soll der geprüfte Installer jetzt heruntergeladen werden?",
+                "speak-IT Update", MessageBoxButton.YesNo, MessageBoxImage.Information);
+            if (answer != MessageBoxResult.Yes) return;
+
+            UpdateProgress.Visibility = Visibility.Visible;
+            var progress = new Progress<double>(value =>
+            {
+                UpdateProgress.Value = value;
+                UpdateStatusText.Text = $"Update wird heruntergeladen und geprüft: {value:0}%";
+            });
+            var installer = await _updates.DownloadVerifiedInstallerAsync(update, progress);
+            UpdateStatusText.Text = "Download und SHA-256-Prüfung erfolgreich.";
+            if (System.Windows.MessageBox.Show(
+                "Das Update wurde sicher heruntergeladen. Jetzt installieren und speak-IT schließen?",
+                "speak-IT Update installieren", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            UpdateService.StartInstaller(installer);
+            ExitApplication();
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText.Text = interactive
+                ? $"Updateprüfung fehlgeschlagen: {ex.Message}"
+                : "Updateprüfung derzeit nicht möglich. Der Offlinebetrieb bleibt verfügbar.";
+        }
+        finally
+        {
+            _updateCheckRunning = false;
+            CheckUpdateButton.IsEnabled = true;
+            UpdateProgress.Visibility = Visibility.Collapsed;
+        }
+    }
+
     private void OfflineModelCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (OfflineModelCombo?.SelectedItem is not WhisperModel model) return;
@@ -546,6 +730,7 @@ public partial class MainWindow : Window
             SettingsDownloadButton.Visibility = _models.IsInstalled ? Visibility.Collapsed : Visibility.Visible;
             SettingsDownloadButton.Content = $"{model.DisplayName} herunterladen";
         }
+        RefreshHardwareStatus();
         RefreshState();
     }
 
@@ -562,14 +747,14 @@ public partial class MainWindow : Window
         var selectedHotkeys = new[]
         {
             SelectedHotkey(TranscriptionHotkeyCombo), SelectedHotkey(ImproveHotkeyCombo), SelectedHotkey(CalmHotkeyCombo), SelectedHotkey(EmojiHotkeyCombo),
-            SelectedHotkey(CopyHotkeyCombo), SelectedHotkey(SettingsHotkeyCombo), SelectedHotkey(ScreenshotHotkeyCombo), SelectedHotkey(ViewHotkeyCombo)
+            SelectedHotkey(CopyHotkeyCombo), SelectedHotkey(SettingsHotkeyCombo), SelectedHotkey(ScreenshotHotkeyCombo), SelectedHotkey(ViewHotkeyCombo), SelectedHotkey(ModeSwitchHotkeyCombo)
         };
         if (selectedHotkeys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != selectedHotkeys.Length)
         {
             StatusText.Text = "Jede Aktion benötigt eine eigene Shortcut-Taste.";
             return;
         }
-        var previousHotkeys = new[] { _settings.TranscriptionHotkey, _settings.ImproveHotkey, _settings.CalmHotkey, _settings.EmojiHotkey, _settings.CopyHotkey, _settings.SettingsHotkey, _settings.ScreenshotHotkey, _settings.ViewHotkey };
+        var previousHotkeys = new[] { _settings.TranscriptionHotkey, _settings.ImproveHotkey, _settings.CalmHotkey, _settings.EmojiHotkey, _settings.CopyHotkey, _settings.SettingsHotkey, _settings.ScreenshotHotkey, _settings.ViewHotkey, _settings.ModeSwitchHotkey };
         _settings.Mode = ModeCombo.SelectedIndex == 1 ? TranscriptionMode.Online : TranscriptionMode.Offline;
         _settings.OfflineModel = _models.SelectedModel.Id;
         _settings.OnlineModel = (OnlineModelCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString()
@@ -579,15 +764,23 @@ public partial class MainWindow : Window
         _settings.CopyHotkey = selectedHotkeys[4]; _settings.SettingsHotkey = selectedHotkeys[5];
         _settings.ScreenshotHotkey = selectedHotkeys[6];
         _settings.ViewHotkey = selectedHotkeys[7];
+        _settings.ModeSwitchHotkey = selectedHotkeys[8];
         _settings.TrayModeEnabled = TrayModeCheck.IsChecked == true;
+        var previousAutostart = _settings.StartWithWindowsEnabled;
+        _settings.StartWithWindowsEnabled = AutostartCheck.IsChecked == true;
+        _settings.VoiceCommandsEnabled = VoiceCommandsCheck.IsChecked == true;
+        _settings.AutomaticUpdateCheckEnabled = AutomaticUpdateCheck.IsChecked == true;
         var key = ApiKeyBox.Password.Trim();
         if (string.IsNullOrWhiteSpace(key)) _credentials.DeleteApiKey(); else _credentials.SaveApiKey(key);
         try
         {
             ActivateHotkeys();
             ConfigureTrayService();
+            _autostart.SetEnabled(_settings.StartWithWindowsEnabled);
             _settingsService.Save(_settings);
-            StatusText.Text = "Einstellungen und Shortcuts gespeichert.";
+            StatusText.Text = _settings.StartWithWindowsEnabled
+                ? "Einstellungen gespeichert. speak-IT startet künftig mit Windows."
+                : "Einstellungen gespeichert. Windows-Autostart ist ausgeschaltet.";
         }
         catch (Exception ex)
         {
@@ -596,8 +789,11 @@ public partial class MainWindow : Window
             _settings.CopyHotkey = previousHotkeys[4]; _settings.SettingsHotkey = previousHotkeys[5];
             _settings.ScreenshotHotkey = previousHotkeys[6];
             _settings.ViewHotkey = previousHotkeys[7];
+            _settings.ModeSwitchHotkey = previousHotkeys[8];
+            _settings.StartWithWindowsEnabled = previousAutostart;
+            try { AutostartCheck.IsChecked = _autostart.IsEnabled; } catch { }
             try { ActivateHotkeys(); } catch { /* The original shortcut may have become unavailable. */ }
-            StatusText.Text = $"Shortcut konnte nicht registriert werden: {ex.Message}";
+            StatusText.Text = $"Einstellungen konnten nicht vollständig gespeichert werden: {ex.Message}";
             return;
         }
         SettingsPanel.Visibility = Visibility.Collapsed;
