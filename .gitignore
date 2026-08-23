@@ -1,0 +1,19 @@
+# Local app artifacts
+dist/
+models/
+
+# Secrets and local config
+.env
+.env.*
+*.local
+*.xcconfig
+
+# Tooling
+node_modules/
+
+# Windows/.NET build outputs
+**/bin/
+**/obj/
+artifacts/
+*.user
+*.suo

@@ -1,0 +1,37 @@
+name: Windows CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows app
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Secret hygiene scan
+        shell: pwsh
+        run: |
+          $patterns = Get-Content .github/secret-scan-patterns.txt |
+            Where-Object { $_ -notmatch '^\s*(#|$)' }
+          $files = git ls-files | Where-Object { $_ -ne '.github/secret-scan-patterns.txt' }
+          foreach ($pattern in $patterns) {
+            $matches = $files | Select-String -Pattern $pattern
+            if ($matches) { $matches; throw "Potential secret found." }
+          }
+      - name: Restore
+        run: dotnet restore .\SpeakITWindows\SpeakITWindows.csproj
+      - name: Build
+        run: dotnet build .\SpeakITWindows\SpeakITWindows.csproj -c Release --no-restore
+
