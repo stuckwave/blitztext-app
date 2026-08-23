@@ -12,37 +12,52 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 
 ## Funktionen
 
-- integrierte, durchsuchbare Vollhilfe mit Kapitelübersicht; erreichbar per `F1`, Hauptfenster,
-  Leistenansicht und Tray-Menü
+> **Kurz gesagt:** Diktieren, Medien transkribieren und Screenshots erfassen – wahlweise vollständig
+> offline oder mit optionalen Online-Funktionen. Ergebnisse lassen sich direkt weiterverwenden oder
+> verschlüsselt archivieren.
 
-- Offline-Transkription mit Whisper.net/whisper.cpp und frei wählbaren Modellen Tiny, Base, Small,
-  Medium und Large v3 Turbo; installierte Modelle können offline gewechselt werden
-- Optionale Online-Transkription mit `gpt-4o-mini-transcribe` oder `gpt-4o-transcribe`
-- Vier Arbeitsmodi: reine Transkription, Textverbesserung, sachliche Umformulierung und Emojis
-- Globale, frei belegbare Hotkeys im Format `Strg + eine Taste`
-- Rechteckige Screenshot-Auswahl über einen eigenen Hotkey
-- Transkript sofort als Text in der Zwischenablage; Screenshot separat mit Vorschau in der App
-- Tray-Modus mit Schnellzugriff auf Aufnahme und Arbeitsmodi
-- Optionaler Autostart mit Windows, auswählbar im Installer und jederzeit in den Einstellungen
-- Direkte optionale Texteingabe in das zuvor aktive Programm sowie anwendungsspezifische Profile
-- Benutzerdefiniertes Wörterbuch für Namen, Marken und Fachbegriffe
-- Lokales, mit Windows DPAPI verschlüsseltes Text- und Screenshot-Archiv
-- Audio- und Videoimport über Windows Media Foundation
-- Optionale Online-Besprechungstranskription mit Sprecherzuordnung
-- Deutsches und englisches Screenshot-OCR vollständig offline mit Tesseract
-- Optionale lokale Grundbereinigung für Abstände und Satzanfänge
-- Kompakte, frei positionierbare Leistenansicht, die auf Wunsch immer über anderen Anwendungen liegt
-- Eigener, frei belegbarer Ansichts-Hotkey für Großansicht, Leistenansicht und Tray
-- Frei belegbarer Hotkey und Schnellleisten-Schalter für den Wechsel zwischen lokalem und API-Modell
-- Optionale deutsche Sprachbefehle für Satzzeichen, Absätze, Listen und Korrekturen
-- Hardwarebasierte Whisper-Empfehlung sowie Übersicht und Entfernen installierter Modelle
-- Automatische oder manuelle Updateprüfung mit Zustimmung vor Download und Installation
-- SHA-256-Prüfung jedes über die App geladenen Installers
-- Verschlüsselte lokale Speicherung des OpenAI API-Keys mit Windows DPAPI
-- Grafischer Installationsassistent mit Prüfung der Visual-C++-Laufzeit
-- Update-Abfrage zur Übernahme vorhandener Einstellungen, Hotkeys und API-Zugangsdaten
-- Einheitliches dunkles speak-IT-Branding in Hauptfenster und Installationsassistent
-- Vollständig sichtbare Startansicht ohne äußeren Scrollbalken; Navigation direkt unter dem Header
+### Sprache und Text
+
+- **Lokale Transkription:** Whisper.net/whisper.cpp mit Tiny, Base, Small, Medium oder Large v3 Turbo
+- **Optionale Online-Transkription:** `gpt-4o-mini-transcribe` oder `gpt-4o-transcribe`
+- **Vier Arbeitsmodi:** Transkription, Textverbesserung, sachliche Umformulierung und Emojis
+- **Besprechungen:** optionale Online-Sprecherzuordnung für Gesprächsaufzeichnungen
+- **Bessere Ergebnisse:** eigenes Wörterbuch, lokale Grundbereinigung und deutsche Sprachbefehle
+
+### Screenshots, Medien und Archiv
+
+- **Screenshot per Hotkey:** frei aufziehbarer Bildbereich mit Vorschau in speak-IT
+- **Offline-OCR:** deutsche und englische Texterkennung aus Screenshots mit Tesseract
+- **Medienimport:** Audio- und Videodateien über Windows Media Foundation transkribieren
+- **Getrennte Zwischenablage:** Transkript als Text, Screenshot bei Bedarf separat kopieren
+- **Lokales Archiv:** Texte und Screenshots mit Windows DPAPI verschlüsselt speichern
+
+### Bedienung und Windows-Integration
+
+- **Frei belegbare Hotkeys:** immer `Strg + eine weitere Taste`
+- **Direktes Einfügen:** Transkripte optional an das zuvor aktive Programm senden; App-Profile
+  steuern Modus und Verhalten
+- **Drei Ansichten:** vollständiges Hauptfenster, frei positionierbare Vordergrundleiste und Tray
+- **Schneller Modellwechsel:** per Hotkey oder Schalter zwischen lokalem und API-Modell wechseln
+- **Windows-Autostart:** im Installer oder später in den Einstellungen aktivierbar
+- **Übersichtliche Oberfläche:** vollständige Startansicht ohne äußeren Scrollbalken sowie
+  durchsuchbare Hilfe über `F1`, Hauptfenster, Leiste und Tray-Menü
+
+### Offlinebetrieb, Datenschutz und Sicherheit
+
+- **Offline nutzbar:** lokale Transkription und OCR funktionieren ohne Internetverbindung
+- **Geschützte Zugangsdaten:** OpenAI API-Key wird mit Windows DPAPI verschlüsselt gespeichert
+- **Kontrollierte Online-Nutzung:** Online-Funktionen werden nur mit eigenem API-Key verwendet
+- **Geprüfte Updates:** Zustimmung vor Download und Installation sowie SHA-256-Prüfung des Installers
+
+### Installation, Modelle und Updates
+
+- **Geführte Installation:** grafischer Assistent mit Prüfung der Visual-C++-Laufzeit
+- **Whisper-Verwaltung:** hardwarebasierte Empfehlung, mehrere installierbare Modelle und einfaches
+  Entfernen nicht mehr benötigter Varianten
+- **Einstellungsübernahme:** vorhandene Hotkeys, Einstellungen und API-Zugangsdaten können bei einem
+  Update übernommen werden
+- **Aktualisierung:** automatische oder manuelle Suche nach neuen GitHub-Releases
 
 ## Installation
 
