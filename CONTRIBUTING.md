@@ -29,6 +29,7 @@ Prüfe nach einer Änderung mindestens:
 ```powershell
 dotnet restore .\SpeakITWindows\SpeakITWindows.csproj
 dotnet build .\SpeakITWindows\SpeakITWindows.csproj -c Release
+dotnet run --project .\SpeakITWindows.SmokeTests\SpeakITWindows.SmokeTests.csproj -c Release
 ```
 
 Für einen vollständigen Installer ist Inno Setup 6 erforderlich:

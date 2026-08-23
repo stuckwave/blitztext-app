@@ -22,7 +22,9 @@ public sealed class OnlineTranscriptionService
         form.Add(file, "file", Path.GetFileName(audioPath));
         form.Add(new StringContent(model), "model");
         form.Add(new StringContent("de"), "language");
-        form.Add(new StringContent("json"), "response_format");
+        var diarize = model.Equals("gpt-4o-transcribe-diarize", StringComparison.OrdinalIgnoreCase);
+        form.Add(new StringContent(diarize ? "diarized_json" : "json"), "response_format");
+        if (diarize) form.Add(new StringContent("auto"), "chunking_strategy");
         request.Content = form;
 
         using var response = await _http.SendAsync(request, cancellationToken);
@@ -42,6 +44,15 @@ public sealed class OnlineTranscriptionService
         }
 
         using var json = JsonDocument.Parse(body);
+        if (diarize && json.RootElement.TryGetProperty("segments", out var segments))
+        {
+            return string.Join(Environment.NewLine, segments.EnumerateArray().Select(segment =>
+            {
+                var speaker = segment.TryGetProperty("speaker", out var speakerElement) ? speakerElement.GetString() : "?";
+                var text = segment.TryGetProperty("text", out var textElement) ? textElement.GetString()?.Trim() : string.Empty;
+                return $"Sprecher {speaker}: {text}";
+            }));
+        }
         return json.RootElement.GetProperty("text").GetString()?.Trim() ?? string.Empty;
     }
 }

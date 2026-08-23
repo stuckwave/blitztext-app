@@ -1,4 +1,4 @@
-# speak-IT 0.8.2
+# speak-IT 0.9.0
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -24,6 +24,13 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 - Transkript sofort als Text in der Zwischenablage; Screenshot separat mit Vorschau in der App
 - Tray-Modus mit Schnellzugriff auf Aufnahme und Arbeitsmodi
 - Optionaler Autostart mit Windows, auswählbar im Installer und jederzeit in den Einstellungen
+- Direkte optionale Texteingabe in das zuvor aktive Programm sowie anwendungsspezifische Profile
+- Benutzerdefiniertes Wörterbuch für Namen, Marken und Fachbegriffe
+- Lokales, mit Windows DPAPI verschlüsseltes Text- und Screenshot-Archiv
+- Audio- und Videoimport über Windows Media Foundation
+- Optionale Online-Besprechungstranskription mit Sprecherzuordnung
+- Deutsches und englisches Screenshot-OCR vollständig offline mit Tesseract
+- Optionale lokale Grundbereinigung für Abstände und Satzanfänge
 - Kompakte, frei positionierbare Leistenansicht, die auf Wunsch immer über anderen Anwendungen liegt
 - Eigener, frei belegbarer Ansichts-Hotkey für Großansicht, Leistenansicht und Tray
 - Frei belegbarer Hotkey und Schnellleisten-Schalter für den Wechsel zwischen lokalem und API-Modell
@@ -93,6 +100,13 @@ dotnet build .\SpeakITWindows\SpeakITWindows.csproj
 .\build-speak-IT.ps1 -Run
 ```
 
+Automatische Funktionsprüfungen für Wörterbuch, lokale Textbereinigung, Anwendungsprofile,
+Medienumwandlung, verschlüsseltes Archiv und Offline-OCR:
+
+```powershell
+dotnet run --project .\SpeakITWindows.SmokeTests\SpeakITWindows.SmokeTests.csproj -c Release
+```
+
 Self-contained Publish:
 
 ```powershell
@@ -116,6 +130,7 @@ Binärdownloads sollen über GitHub Releases bereitgestellt werden.
 - [Lokale Modelle](docs/local-models.md)
 - [Sicherheitsrichtlinie](SECURITY.md)
 - [Mitwirken](CONTRIBUTING.md)
+- [Hinweise zu Drittanbieter-Komponenten](THIRD_PARTY_NOTICES.md)
 
 ## Projektstruktur
 

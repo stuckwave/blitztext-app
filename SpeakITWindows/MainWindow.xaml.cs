@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private readonly CredentialService _credentials = new();
     private readonly UpdateService _updates = new();
     private readonly AutostartService _autostart = new();
+    private readonly ArchiveService _archive = new();
     private AppSettings _settings;
     private GlobalHotkeyService? _hotkeys;
     private TrayIconService? _tray;
@@ -48,6 +49,9 @@ public partial class MainWindow : Window
     private double _normalHeight = 740;
     private HardwareProfile? _hardwareProfile;
     private bool _updateCheckRunning;
+    private ForegroundTarget? _pasteTarget;
+    private Guid? _currentArchiveId;
+    private ArchiveWindow? _archiveWindow;
 
     public MainWindow()
     {
@@ -101,7 +105,12 @@ public partial class MainWindow : Window
         ModeCombo.SelectedIndex = _settings.Mode == TranscriptionMode.Offline ? 0 : 1;
         OfflineModelCombo.SelectedItem = ModelManager.AvailableModels.FirstOrDefault(model => model.Id == _settings.OfflineModel)
             ?? ModelManager.AvailableModels.Single(model => model.Id == "small");
-        OnlineModelCombo.SelectedIndex = _settings.OnlineModel == "gpt-4o-transcribe" ? 1 : 0;
+        OnlineModelCombo.SelectedIndex = _settings.OnlineModel switch
+        {
+            "gpt-4o-transcribe" => 1,
+            "gpt-4o-transcribe-diarize" => 2,
+            _ => 0
+        };
         var key = _credentials.LoadApiKey();
         ApiKeyBox.Password = string.IsNullOrWhiteSpace(key) ? string.Empty : key;
         SelectHotkey(TranscriptionHotkeyCombo, _settings.TranscriptionHotkey);
@@ -124,7 +133,13 @@ public partial class MainWindow : Window
             AutostartCheck.IsChecked = false;
         }
         VoiceCommandsCheck.IsChecked = _settings.VoiceCommandsEnabled;
+        LocalCleanupCheck.IsChecked = _settings.LocalCleanupEnabled;
         AutomaticUpdateCheck.IsChecked = _settings.AutomaticUpdateCheckEnabled;
+        AutoPasteCheck.IsChecked = _settings.AutoPasteEnabled;
+        AutoArchiveCheck.IsChecked = _settings.AutoArchiveEnabled;
+        AutomaticOcrCheck.IsChecked = _settings.AutomaticOcrEnabled;
+        DictionaryBox.Text = _settings.CustomDictionary;
+        ApplicationProfilesBox.Text = _settings.ApplicationProfiles;
         _hardwareProfile = HardwareProfileService.Detect();
         RefreshHardwareStatus();
         RefreshOnlineSettingsVisibility();
@@ -235,7 +250,11 @@ public partial class MainWindow : Window
             if (!RecordButton.IsEnabled) return;
             try
             {
+                _pasteTarget = DirectPasteService.CaptureTarget();
+                var profile = _pasteTarget is null ? null : ApplicationProfileService.Find(_settings.ApplicationProfiles, _pasteTarget.ProcessName);
+                if (profile is not null) mode = profile.Workflow;
                 _activeWorkflow = mode;
+                _currentArchiveId = null;
                 _recorder.Start();
                 _recording = true;
                 _waveTimer.Start();
@@ -268,32 +287,7 @@ public partial class MainWindow : Window
         try
         {
             audioPath = await _recorder.StopAsync();
-            if (_settings.Mode == TranscriptionMode.Offline)
-            {
-                StatusText.Text = "Transkription läuft vollständig lokal …";
-                ResultText.Text = await new LocalTranscriptionService(_models.ModelPath)
-                    .TranscribeAsync(audioPath, "de");
-            }
-            else
-            {
-                var apiKey = _credentials.LoadApiKey()
-                    ?? throw new InvalidOperationException("OpenAI API-Key fehlt.");
-                StatusText.Text = $"Online-Transkription mit {_settings.OnlineModel} läuft …";
-                ResultText.Text = await new OnlineTranscriptionService()
-                    .TranscribeAsync(audioPath, apiKey, _settings.OnlineModel);
-            }
-
-            if (_settings.VoiceCommandsEnabled)
-                ResultText.Text = VoiceCommandProcessor.Process(ResultText.Text);
-
-            if (_activeWorkflow != WorkflowMode.Transcription)
-            {
-                var apiKey = _credentials.LoadApiKey() ?? throw new InvalidOperationException("Für diesen Modus wird ein OpenAI API-Key benötigt.");
-                StatusHeadline.Text = "Text wird verbessert";
-                ResultText.Text = await new TextWorkflowService().ApplyAsync(ResultText.Text, _activeWorkflow, apiKey);
-            }
-            CopyResult();
-            StatusText.Text = "Fertig – Text wurde in die Zwischenablage kopiert.";
+            await ProcessAudioAsync(audioPath, _activeWorkflow);
         }
         catch (Exception ex)
         {
@@ -306,6 +300,66 @@ public partial class MainWindow : Window
             RecordButton.Content = "Aufnahme starten";
             RefreshState();
         }
+    }
+
+    private async Task ProcessAudioAsync(string audioPath, WorkflowMode workflow)
+    {
+        if (_settings.Mode == TranscriptionMode.Offline)
+        {
+            StatusText.Text = "Transkription läuft vollständig lokal …";
+            ResultText.Text = await new LocalTranscriptionService(_models.ModelPath).TranscribeAsync(audioPath, "de");
+        }
+        else
+        {
+            var apiKey = _credentials.LoadApiKey() ?? throw new InvalidOperationException("OpenAI API-Key fehlt.");
+            StatusText.Text = $"Online-Transkription mit {_settings.OnlineModel} läuft …";
+            ResultText.Text = await new OnlineTranscriptionService().TranscribeAsync(audioPath, apiKey, _settings.OnlineModel);
+        }
+
+        if (_settings.VoiceCommandsEnabled) ResultText.Text = VoiceCommandProcessor.Process(ResultText.Text);
+        if (_settings.LocalCleanupEnabled) ResultText.Text = LocalTextCleanupService.Clean(ResultText.Text);
+        if (workflow != WorkflowMode.Transcription)
+        {
+            var apiKey = _credentials.LoadApiKey() ?? throw new InvalidOperationException("Für diesen Modus wird ein OpenAI API-Key benötigt.");
+            StatusHeadline.Text = "Text wird verbessert";
+            ResultText.Text = await new TextWorkflowService().ApplyAsync(ResultText.Text, workflow, apiKey);
+        }
+        ResultText.Text = CustomDictionaryProcessor.Apply(ResultText.Text, _settings.CustomDictionary);
+        CopyResult();
+
+        var profile = _pasteTarget is null ? null : ApplicationProfileService.Find(_settings.ApplicationProfiles, _pasteTarget.ProcessName);
+        var shouldPaste = profile?.AutoPaste ?? _settings.AutoPasteEnabled;
+        if (shouldPaste && _pasteTarget is not null && !_pasteTarget.ProcessName.Equals(Environment.ProcessPath is null ? string.Empty : System.IO.Path.GetFileName(Environment.ProcessPath), StringComparison.OrdinalIgnoreCase))
+        {
+            DirectPasteService.Paste(_pasteTarget);
+            StatusText.Text = $"Fertig – Text wurde in {_pasteTarget.ProcessName} eingefügt.";
+        }
+        else StatusText.Text = "Fertig – Text wurde in die Zwischenablage kopiert.";
+
+        if (_settings.AutoArchiveEnabled) SaveCurrentArchive(false);
+    }
+
+    private async void ImportMedia_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _recording) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Audio- oder Videodatei transkribieren",
+            Filter = "Medien|*.wav;*.mp3;*.m4a;*.aac;*.wma;*.flac;*.mp4;*.mov;*.mkv;*.webm|Alle Dateien|*.*"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        _busy = true; RefreshState();
+        string? wav = null;
+        try
+        {
+            _pasteTarget = null;
+            _currentArchiveId = null;
+            StatusHeadline.Text = "Medienimport"; StatusText.Text = "Tonspur wird für Whisper vorbereitet …";
+            wav = await MediaImportService.ConvertToWhisperWavAsync(dialog.FileName);
+            await ProcessAudioAsync(wav, SelectedWorkflow());
+        }
+        catch (Exception ex) { StatusText.Text = $"Datei konnte nicht transkribiert werden: {ex.Message}"; }
+        finally { if (wav is not null) File.Delete(wav); _busy = false; RefreshState(); }
     }
 
     private void Copy_Click(object sender, RoutedEventArgs e) => CopyResult();
@@ -368,7 +422,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void CaptureScreenshot()
+    private async void CaptureScreenshot()
     {
         var overlay = new ScreenshotSelectionWindow();
         if (overlay.ShowDialog() == true && overlay.Result is not null)
@@ -380,12 +434,54 @@ public partial class MainWindow : Window
                 CopyTextToClipboard("Text ist in der Zwischenablage. Der Screenshot liegt in speak-IT bereit.");
             else
                 StatusText.Text = "Screenshot liegt in speak-IT zum Kopieren bereit.";
+            if (_settings.AutomaticOcrEnabled) await RunOcrAsync();
+            if (_settings.AutoArchiveEnabled) SaveCurrentArchive(false);
         }
         else if (!string.IsNullOrWhiteSpace(overlay.ErrorMessage))
             StatusText.Text = $"Screenshot fehlgeschlagen: {overlay.ErrorMessage}";
     }
 
     private void CompactScreenshot_Click(object sender, RoutedEventArgs e) => CaptureScreenshot();
+
+    private async void RunOcr_Click(object sender, RoutedEventArgs e) => await RunOcrAsync();
+
+    private async Task RunOcrAsync()
+    {
+        if (_capturedScreenshot is null || _busy) return;
+        _busy = true;
+        try
+        {
+            StatusText.Text = "Screenshot wird vollständig offline gelesen …";
+            var recognized = await OfflineOcrService.RecognizeAsync(_capturedScreenshot);
+            if (string.IsNullOrWhiteSpace(recognized)) StatusText.Text = "Im Screenshot wurde kein Text erkannt.";
+            else
+            {
+                ResultText.Text = string.IsNullOrWhiteSpace(ResultText.Text) ? recognized : ResultText.Text.TrimEnd() + Environment.NewLine + Environment.NewLine + recognized;
+                CopyTextToClipboard("Erkannter Bildtext wurde ergänzt und kopiert.");
+            }
+        }
+        catch (Exception ex) { StatusText.Text = $"Offline-OCR fehlgeschlagen: {ex.Message}"; }
+        finally { _busy = false; RefreshState(); }
+    }
+
+    private void SaveArchive_Click(object sender, RoutedEventArgs e) => SaveCurrentArchive(true);
+
+    private void SaveCurrentArchive(bool showStatus)
+    {
+        if (string.IsNullOrWhiteSpace(ResultText.Text) && _capturedScreenshot is null) { if (showStatus) StatusText.Text = "Es gibt noch keinen Text oder Screenshot zum Archivieren."; return; }
+        var source = _pasteTarget?.ProcessName ?? "speak-IT";
+        var entry = _archive.Save(_currentArchiveId, string.Empty, source, _activeWorkflow.ToString(), ResultText.Text, _capturedScreenshot);
+        _currentArchiveId = entry.Id;
+        if (showStatus) StatusText.Text = "Ergebnis wurde lokal verschlüsselt im Archiv gespeichert.";
+    }
+
+    private void OpenArchive_Click(object sender, RoutedEventArgs e) => OpenArchive();
+
+    private void OpenArchive()
+    {
+        if (_archiveWindow is { IsLoaded: true }) { _archiveWindow.Activate(); return; }
+        _archiveWindow = new ArchiveWindow(); _archiveWindow.Closed += (_, _) => _archiveWindow = null; _archiveWindow.Show();
+    }
 
     private void ToggleTranscriptionMode_Click(object sender, RoutedEventArgs e) => ToggleTranscriptionMode();
 
@@ -575,6 +671,7 @@ public partial class MainWindow : Window
         _tray = new TrayIconService();
         _tray.OpenRequested += () => Dispatcher.Invoke(RestoreFromTray);
         _tray.HelpRequested += () => Dispatcher.Invoke(OpenHelp);
+        _tray.ArchiveRequested += () => Dispatcher.Invoke(OpenArchive);
         _tray.WorkflowRequested += mode => Dispatcher.Invoke(async () => await ToggleRecordingAsync(mode));
         _tray.ExitRequested += () => Dispatcher.Invoke(ExitApplication);
     }
@@ -769,7 +866,13 @@ public partial class MainWindow : Window
         var previousAutostart = _settings.StartWithWindowsEnabled;
         _settings.StartWithWindowsEnabled = AutostartCheck.IsChecked == true;
         _settings.VoiceCommandsEnabled = VoiceCommandsCheck.IsChecked == true;
+        _settings.LocalCleanupEnabled = LocalCleanupCheck.IsChecked == true;
         _settings.AutomaticUpdateCheckEnabled = AutomaticUpdateCheck.IsChecked == true;
+        _settings.AutoPasteEnabled = AutoPasteCheck.IsChecked == true;
+        _settings.AutoArchiveEnabled = AutoArchiveCheck.IsChecked == true;
+        _settings.AutomaticOcrEnabled = AutomaticOcrCheck.IsChecked == true;
+        _settings.CustomDictionary = DictionaryBox.Text;
+        _settings.ApplicationProfiles = ApplicationProfilesBox.Text;
         var key = ApiKeyBox.Password.Trim();
         if (string.IsNullOrWhiteSpace(key)) _credentials.DeleteApiKey(); else _credentials.SaveApiKey(key);
         try

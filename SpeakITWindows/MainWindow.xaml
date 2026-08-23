@@ -113,12 +113,15 @@
             <ComboBox x:Name="OnlineModelCombo">
               <ComboBoxItem Content="gpt-4o-mini-transcribe – schneller und günstiger" Tag="gpt-4o-mini-transcribe"/>
               <ComboBoxItem Content="gpt-4o-transcribe – höhere Genauigkeit" Tag="gpt-4o-transcribe"/>
+              <ComboBoxItem Content="gpt-4o-transcribe-diarize – Besprechungen mit Sprecherzuordnung" Tag="gpt-4o-transcribe-diarize"/>
             </ComboBox>
             <TextBlock Text="Im Online-Modus wird die Aufnahme direkt an die OpenAI API gesendet. Es gibt keinen speak-IT-Server."
                        Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,0,0,6"/>
           </StackPanel>
           <TextBlock Text="Sprachbefehle" FontWeight="SemiBold" Margin="0,8,0,4"/>
           <CheckBox x:Name="VoiceCommandsCheck" Content="Gesprochene Befehle in Formatierung umwandeln"
+                    Foreground="#F4F4F5" Margin="0,2,0,4"/>
+          <CheckBox x:Name="LocalCleanupCheck" Content="Lokale Grundbereinigung für Abstände und Satzanfänge"
                     Foreground="#F4F4F5" Margin="0,2,0,4"/>
           <TextBlock Text="Unterstützt: Punkt, Komma, Fragezeichen, Ausrufezeichen, Doppelpunkt, Semikolon, neue Zeile, neuer Absatz, Aufzählung beginnen/beenden, neuer Listenpunkt, lösche letzten Satz und lösche letztes Wort."
                      Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,6"/>
@@ -140,6 +143,21 @@
                     Foreground="#F4F4F5" Margin="0,10,0,4"/>
           <TextBlock Text="Im Tray-Modus bleiben Shortcuts und Aufnahme aktiv, während das Fenster ausgeblendet ist."
                      Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,4"/>
+          <CheckBox x:Name="AutoPasteCheck" Content="Transkript automatisch in die zuvor aktive Anwendung einfügen"
+                    Foreground="#F4F4F5" Margin="0,8,0,4"/>
+          <TextBlock Text="Kopiert den Text und sendet Strg+V an das Fenster, das vor der Aufnahme aktiv war."
+                     Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,4"/>
+          <CheckBox x:Name="AutoArchiveCheck" Content="Fertige Ergebnisse automatisch verschlüsselt archivieren"
+                    Foreground="#F4F4F5" Margin="0,8,0,4"/>
+          <CheckBox x:Name="AutomaticOcrCheck" Content="Screenshots automatisch offline nach Text durchsuchen"
+                    Foreground="#F4F4F5" Margin="0,8,0,4"/>
+          <TextBlock Text="Eigenes Wörterbuch (eine Ersetzung pro Zeile: gesprochen=Schreibweise)" Margin="0,10,0,3"/>
+          <TextBox x:Name="DictionaryBox" Height="80" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                   Padding="8" Background="#242832" Foreground="White" BorderBrush="#4B5563"/>
+          <TextBlock Text="Anwendungsprofile (prozess.exe | Modus | Einfügen oder Kopieren)" Margin="0,10,0,3"/>
+          <TextBox x:Name="ApplicationProfilesBox" Height="80" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                   Padding="8" Background="#242832" Foreground="White" BorderBrush="#4B5563"
+                   ToolTip="Beispiel: WINWORD.EXE | Improve | Einfügen"/>
           <CheckBox x:Name="AutostartCheck" Content="speak-IT automatisch mit Windows starten"
                     Foreground="#F4F4F5" Margin="0,8,0,4"/>
           <TextBlock Text="Startet speak-IT bei der Anmeldung für das aktuelle Windows-Benutzerkonto."
@@ -165,7 +183,13 @@
           <ComboBoxItem Content="speak-IT $%&amp;! – Frust rein. Entspannt raus." Tag="Calm"/>
           <ComboBoxItem Content="speak-IT :) – Text rein. Emojis dazu." Tag="Emoji"/>
         </ComboBox>
-        <StackPanel Orientation="Horizontal"><Button x:Name="RecordButton" Content="Aufnahme starten" Click="Record_Click" IsEnabled="False"/><Button Content="Text kopieren" Click="Copy_Click" Background="#343944" Foreground="White"/></StackPanel>
+        <WrapPanel>
+          <Button x:Name="RecordButton" Content="Aufnahme starten" Click="Record_Click" IsEnabled="False"/>
+          <Button Content="Text kopieren" Click="Copy_Click" Background="#343944" Foreground="White"/>
+          <Button Content="Datei transkribieren" Click="ImportMedia_Click" Background="#343944" Foreground="White"/>
+          <Button Content="Im Archiv speichern" Click="SaveArchive_Click" Background="#343944" Foreground="White"/>
+          <Button Content="Archiv öffnen" Click="OpenArchive_Click" Background="#343944" Foreground="White"/>
+        </WrapPanel>
         <Border x:Name="ScreenshotPanel" Visibility="Collapsed" Margin="0,8,0,4" Padding="10"
                 CornerRadius="8" Background="#1C1F26" BorderBrush="#343944" BorderThickness="1">
           <Grid>
@@ -179,6 +203,7 @@
                          Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,3,0,4"/>
               <StackPanel Orientation="Horizontal">
                 <Button Content="Screenshot kopieren" Click="CopyScreenshot_Click"/>
+                <Button Content="Text im Bild lesen" Click="RunOcr_Click" Background="#343944" Foreground="White"/>
                 <Button Content="Entfernen" Click="RemoveScreenshot_Click" Background="#343944" Foreground="White"/>
               </StackPanel>
             </StackPanel>
@@ -228,6 +253,8 @@
                 Background="#343944" Foreground="White" ToolTip="Einstellungen öffnen"/>
         <Button Style="{StaticResource CompactButton}" Content="?" Click="Help_Click"
                 Background="#343944" Foreground="White" ToolTip="Vollständige Hilfe öffnen (F1)"/>
+        <Button Style="{StaticResource CompactButton}" Content="A" Click="OpenArchive_Click"
+                Background="#343944" Foreground="White" ToolTip="Verschlüsseltes Archiv öffnen"/>
         <Button Style="{StaticResource CompactButton}" Content="▢" Click="ToggleView_Click"
                 Background="#343944" Foreground="White" ToolTip="Zur nächsten Ansicht wechseln"/>
       </StackPanel>

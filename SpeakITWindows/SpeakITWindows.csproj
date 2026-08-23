@@ -14,7 +14,7 @@
     <Company>central-ai.de</Company>
     <Authors>central-ai.de</Authors>
     <Copyright>Copyright © 2026 central-ai.de</Copyright>
-    <Version>0.8.2</Version>
+    <Version>0.9.0</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -26,12 +26,15 @@
     <PackageReference Include="NAudio" Version="2.3.0" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Tesseract" Version="5.2.0" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\speak-IT.ico" />
     <Resource Include="Assets\Branding\*.png" />
     <Resource Include="..\docs\windows-anleitung.md" Link="Help\windows-anleitung.md" />
+    <Content Include="Assets\Tessdata\*.traineddata" Link="tessdata\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

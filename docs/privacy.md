@@ -25,10 +25,22 @@ Text an die OpenAI API übertragen. Es gelten die Bedingungen und Datenschutzein
 eigenen OpenAI-Kontos. Der Nutzer ist für API-Nutzung, Kosten und die Zulässigkeit der Verarbeitung
 verantwortlich.
 
+Beim Online-Modell `gpt-4o-transcribe-diarize` wird die Aufnahme ebenfalls direkt an OpenAI
+gesendet. Die Antwort kann Sprecherlabels enthalten. Medienimporte werden nur im Online-Modus
+übertragen; im lokalen Whisper-Modus bleiben Tonspur und Transkription auf dem Computer.
+
 Der OpenAI API-Key liegt unter `%LocalAppData%\speak-IT\credentials.dat` und wird mit Windows DPAPI
 für das aktuelle Benutzerkonto verschlüsselt. Hotkeys und sonstige Einstellungen liegen als JSON
 unter `%LocalAppData%\speak-IT\settings.json`. Offline-Modelle werden im Unterordner `models`
 gespeichert. API-Keys gehören niemals in Commits, Issues, Logs oder Screenshots.
+
+Das optionale lokale Archiv liegt unter `%LocalAppData%\speak-IT\archive`. Jeder Eintrag kann Text
+und ein Screenshot-Bild enthalten und wird vollständig mit Windows DPAPI für das aktuelle
+Benutzerkonto verschlüsselt. Automatisches Archivieren ist standardmäßig ausgeschaltet.
+
+Eigenes Wörterbuch und Anwendungsprofile stehen in `settings.json`. Sie können Namen, Fachbegriffe
+und Programmnamen enthalten. Offline-OCR verwendet ausschließlich die lokal mitinstallierten
+deutschen und englischen Tesseract-Sprachdaten.
 
 Bei aktiviertem Autostart hinterlegt speak-IT ausschließlich den Pfad zur ausführbaren App im
 Windows-Eintrag `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\speak-IT`. Der Eintrag gilt

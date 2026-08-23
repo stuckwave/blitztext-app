@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.8.2 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.9.0 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
@@ -153,7 +153,62 @@ Transkriptionsmodus. Ein Klick darauf oder der frei belegbare Modellwechsel-Hotk
 zum jeweils anderen Modus. Standardmäßig ist `Strg+F4` belegt. Die Auswahl wird sofort gespeichert;
 während einer laufenden Aufnahme oder Verarbeitung ist der Wechsel gesperrt.
 
-## 9. Integrierte Hilfe
+## 9. Direkte Texteingabe, Wörterbuch und App-Profile
+
+Mit **Transkript automatisch in die zuvor aktive Anwendung einfügen** kopiert speak-IT den fertigen
+Text und sendet anschließend `Strg+V` an das Fenster, das beim Start über einen globalen
+Aufnahme-Hotkey aktiv war. Die Funktion ist standardmäßig aus. Beim Start über eine Schaltfläche im
+speak-IT-Fenster bleibt der Text nur in der Zwischenablage. Geschützte oder mit erhöhten Rechten
+gestartete Programme können das Einfügen ablehnen.
+
+Im **eigenen Wörterbuch** steht pro Zeile eine Ersetzung im Format `gesprochen=Schreibweise`, zum
+Beispiel `zentral ai=central-ai`. Die Ersetzung wird lokal nach der Transkription angewendet.
+
+Anwendungsprofile überschreiben Arbeitsmodus und Einfügeverhalten für bestimmte Programme. Eine
+Zeile hat das Format `prozess.exe | Modus | Einfügen` oder `prozess.exe | Modus | Kopieren`.
+Zulässige Modi sind `Transcription`, `Improve`, `Calm` und `Emoji`.
+
+```text
+WINWORD.EXE | Improve | Einfügen
+notepad.exe | Transcription | Einfügen
+outlook.exe | Calm | Kopieren
+```
+
+## 10. Verschlüsseltes Archiv
+
+Mit **Im Archiv speichern** legst du den aktuellen Text und den bereitliegenden Screenshot als
+gemeinsamen Eintrag ab. **Archiv öffnen** ist außerdem in der Leistenansicht und im Tray-Menü
+erreichbar. Das Archiv bietet Suche, Vorschau, Bearbeiten, erneutes Speichern, getrenntes Kopieren
+von Text und Bild sowie Löschen mit Sicherheitsabfrage.
+
+Aktiviere **Fertige Ergebnisse automatisch verschlüsselt archivieren**, wenn Ergebnisse nach der
+Verarbeitung automatisch gespeichert werden sollen. Die Funktion ist standardmäßig aus. Jeder
+Eintrag wird mit Windows DPAPI für das aktuelle Benutzerkonto verschlüsselt. Andere Windows-
+Benutzer und eine Kopie auf einen anderen Computer können die Dateien nicht entschlüsseln.
+
+## 11. Audio-, Video- und Besprechungsimport
+
+**Datei transkribieren** akzeptiert unter anderem WAV, MP3, M4A, AAC, WMA, FLAC, MP4, MOV, MKV und
+WebM, soweit Windows einen passenden Media-Foundation-Decoder bereitstellt. Bei Videodateien wird
+nur die Tonspur verarbeitet. Eine temporäre Whisper-WAV-Datei wird danach gelöscht.
+
+Im lokalen Modus bleibt auch der Dateiimport offline. Für Besprechungen mit Sprecherzuordnung
+wählst du im Online-Modus **gpt-4o-transcribe-diarize**. Dann sendet speak-IT die Tonspur an die
+OpenAI Transcription API und kennzeichnet Abschnitte als Sprecher A, B usw. Lokale Whisper-Modelle
+liefern derzeit keine Sprechertrennung.
+
+## 12. Screenshot-OCR und lokale Grundbereinigung
+
+Nach einer Rechteckaufnahme liest **Text im Bild lesen** deutschen und englischen Text vollständig
+offline. Tesseract und beide Sprachmodelle sind im Installer enthalten. Erkannter Bildtext wird an
+vorhandenen Text angehängt und kopiert. Mit **Screenshots automatisch offline nach Text
+durchsuchen** geschieht das direkt nach jeder Aufnahme.
+
+Die optionale **lokale Grundbereinigung** korrigiert doppelte Leerzeichen, Abstände vor Satzzeichen
+und kleingeschriebene Satzanfänge. Sie ist regelbasiert, arbeitet offline und ist keine generative
+KI. Fachbegriffe werden anschließend durch das eigene Wörterbuch korrigiert.
+
+## 13. Integrierte Hilfe
 
 Öffne die vollständige Hilfe über **? Hilfe** im Hauptfenster, über **?** in der Leistenansicht,
 über **Hilfe** im Kontextmenü des Tray-Symbols oder jederzeit mit `F1`, solange ein speak-IT-Fenster
@@ -166,7 +221,7 @@ Bei jeder Änderung an Bedienung, Einstellungen, Installation, Datenverarbeitung
 Fehlerbehebung muss diese Datei im selben Pull Request angepasst werden. Beim nächsten Build wird
 die aktualisierte Fassung automatisch in speak-IT eingebettet.
 
-## 10. Updates
+## 14. Updates
 
 speak-IT kann beim Start im Hintergrund das neueste GitHub Release prüfen. Ohne Internet läuft die
 App normal offline weiter. Alternativ lässt sich die Prüfung in den Einstellungen abschalten oder
@@ -176,7 +231,7 @@ Ein Update wird nur ausführbar bereitgestellt, wenn das Release neben dem Insta
 `.sha256`-Datei enthält und die berechnete SHA-256-Prüfsumme übereinstimmt. Geprüfte Downloads liegen
 vorübergehend unter `%LocalAppData%\speak-IT\updates`.
 
-## 11. Lokale Daten und Deinstallation
+## 15. Lokale Daten und Deinstallation
 
 Benutzerdaten liegen unter `%LocalAppData%\speak-IT`:
 
@@ -185,6 +240,7 @@ settings.json                 App-Einstellungen und Hotkeys
 credentials.dat              mit DPAPI verschlüsselter API-Key
 models\ggml-*.bin             installierte lokale Whisper-Modelle
 updates\                       geprüfte, heruntergeladene Installer
+archive\*.sit                  DPAPI-verschlüsselte Archiv-Einträge
 Windows-Registry              optionaler Autostart-Eintrag unter HKCU\…\Run\speak-IT
 ```
 
@@ -192,7 +248,7 @@ Die normale Deinstallation entfernt das installierte Programm. Persönliche Date
 Offline-Modell können für eine spätere Installation erhalten bleiben. Wer alles löschen möchte,
 kann den genannten Ordner nach der Deinstallation manuell entfernen.
 
-## 12. Fehlerbehebung
+## 16. Fehlerbehebung
 
 ### Hotkey reagiert nicht
 
@@ -226,7 +282,18 @@ Screenshot bleibt separat in der Vorschau der App bereit. Kopiere ihn dort mit
 **Screenshot kopieren** und teste ihn beispielsweise in Paint. Ist kein Text vorhanden, kann der
 allgemeine Kopier-Hotkey stattdessen den bereitliegenden Screenshot kopieren.
 
-## 13. Aus dem Quellcode bauen
+### Offline-OCR erkennt keinen Text
+
+Wähle einen möglichst scharfen, kontrastreichen Bildbereich. Kleine Schrift, Handschrift,
+Verläufe und stark dekorierte Schriften können die Erkennung verschlechtern. Deutsch und Englisch
+sind enthalten. Die OCR-Sprachdaten müssen im Installationsordner unter `tessdata` vorhanden sein.
+
+### Medienimport schlägt fehl
+
+Der unterstützte Umfang hängt zusätzlich von den unter Windows installierten Media-Foundation-
+Codecs ab. Konvertiere eine nicht lesbare Datei gegebenenfalls vorab in WAV, MP3 oder MP4.
+
+## 17. Aus dem Quellcode bauen
 
 Benötigt werden Windows 10/11 x64, das .NET 10 SDK und optional Inno Setup 6.
 

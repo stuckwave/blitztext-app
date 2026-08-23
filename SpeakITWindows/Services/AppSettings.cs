@@ -24,6 +24,12 @@ public sealed class AppSettings
     public bool StartWithWindowsEnabled { get; set; }
     public bool VoiceCommandsEnabled { get; set; } = true;
     public bool AutomaticUpdateCheckEnabled { get; set; } = true;
+    public bool AutoPasteEnabled { get; set; }
+    public bool AutoArchiveEnabled { get; set; }
+    public bool AutomaticOcrEnabled { get; set; }
+    public bool LocalCleanupEnabled { get; set; }
+    public string CustomDictionary { get; set; } = string.Empty;
+    public string ApplicationProfiles { get; set; } = string.Empty;
     public bool CompactViewEnabled { get; set; }
     public double? CompactLeft { get; set; }
     public double? CompactTop { get; set; }
