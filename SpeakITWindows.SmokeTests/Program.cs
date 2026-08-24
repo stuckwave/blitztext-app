@@ -1,4 +1,7 @@
 using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -14,10 +17,33 @@ Assert(CustomDictionaryProcessor.Apply("zentral ai ist gut", "zentral ai=central
 Assert(LocalTextCleanupService.Clean("hallo  ,welt. test") == "Hallo, welt. Test", "Textbereinigung fehlgeschlagen");
 var profile = ApplicationProfileService.Find("WINWORD.EXE | Improve | Einfügen", "winword.exe");
 Assert(profile is { Workflow: WorkflowMode.Improve, AutoPaste: true }, "App-Profil fehlgeschlagen");
-Assert(WhatsNewService.GetItems("0.9.3").Count >= 3, "Neuerungen für die aktuelle Version fehlen");
-Assert(WhatsNewService.ShouldShow("0.9.3", "0.9.2", false), "Neuerungen nach Versionswechsel fehlen");
-Assert(!WhatsNewService.ShouldShow("0.9.3", "0.9.3", false), "Neuerungen würden bei jedem Start erscheinen");
-Assert(WhatsNewService.ShouldShow("0.9.3", "0.9.3", true), "Installer kann Neuerungen nicht erzwingen");
+Assert(WhatsNewService.GetItems("0.9.4").Count >= 3, "Neuerungen für die aktuelle Version fehlen");
+Assert(WhatsNewService.ShouldShow("0.9.4", "0.9.3", false), "Neuerungen nach Versionswechsel fehlen");
+Assert(!WhatsNewService.ShouldShow("0.9.4", "0.9.4", false), "Neuerungen würden bei jedem Start erscheinen");
+Assert(WhatsNewService.ShouldShow("0.9.4", "0.9.4", true), "Installer kann Neuerungen nicht erzwingen");
+Assert(AutostartService.BuildStartupCommand(@"C:\Program Files\speak-IT\speak-IT.exe", AutostartLaunchMode.Window) ==
+       "\"C:\\Program Files\\speak-IT\\speak-IT.exe\"", "Autostart-Fensterbefehl fehlerhaft");
+Assert(AutostartService.BuildStartupCommand(@"C:\Program Files\speak-IT\speak-IT.exe", AutostartLaunchMode.Tray).EndsWith(" --start-in-tray", StringComparison.Ordinal),
+       "Autostart-Traybefehl fehlerhaft");
+
+var updateDirectory = Path.Combine(Path.GetTempPath(), "speak-IT-update-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Directory.CreateDirectory(updateDirectory);
+    var installerBytes = "speak-IT regression test installer"u8.ToArray();
+    var expectedHash = Convert.ToHexString(SHA256.HashData(installerBytes));
+    using var updateHttp = new HttpClient(new UpdateDownloadHandler(installerBytes, expectedHash));
+    var updateService = new UpdateService(updateHttp);
+    var updateTarget = Path.Combine(updateDirectory, "speak-IT-Setup-test.exe");
+    var downloaded = await updateService.DownloadVerifiedInstallerAsync(new AppUpdate(
+        new Version(99, 0), "v99.0", new Uri("https://example.test/release"),
+        new Uri("https://example.test/installer"), new Uri("https://example.test/checksum")), targetPath: updateTarget);
+    Assert(downloaded == updateTarget && File.ReadAllBytes(downloaded).SequenceEqual(installerBytes),
+        "Update-Download wurde nicht korrekt geprüft und freigegeben");
+    Assert(!Directory.EnumerateFiles(updateDirectory, "*.download", SearchOption.AllDirectories).Any(),
+        "Temporäre Update-Datei wurde nicht aufgeräumt");
+}
+finally { if (Directory.Exists(updateDirectory)) Directory.Delete(updateDirectory, true); }
 
 var sourceAudio = Path.Combine(Path.GetTempPath(), "speak-IT-source-" + Guid.NewGuid().ToString("N") + ".wav");
 string? convertedAudio = null;
@@ -62,3 +88,14 @@ var ocr = await OfflineOcrService.RecognizeAsync(bitmap);
 Assert(ocr.Contains("SPEAK", StringComparison.OrdinalIgnoreCase) && ocr.Contains("OFFLINE", StringComparison.OrdinalIgnoreCase), $"OCR fehlgeschlagen: {ocr}");
 
 Console.WriteLine("speak-IT SmokeTests: alle Prüfungen erfolgreich.");
+
+sealed class UpdateDownloadHandler(byte[] installer, string checksum) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        HttpContent content = request.RequestUri?.AbsolutePath.EndsWith("checksum", StringComparison.Ordinal) == true
+            ? new StringContent($"{checksum}  speak-IT-Setup-test.exe")
+            : new ByteArrayContent(installer);
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+    }
+}

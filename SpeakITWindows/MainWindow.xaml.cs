@@ -52,11 +52,19 @@ public partial class MainWindow : Window
     private ForegroundTarget? _pasteTarget;
     private Guid? _currentArchiveId;
     private ArchiveWindow? _archiveWindow;
+    private readonly bool _startInTrayRequested;
 
-    public MainWindow(bool forceWhatsNew = false)
+    public MainWindow(bool forceWhatsNew = false, bool startInTray = false)
     {
         DataMigrationService.MigratePreviousName();
         InitializeComponent();
+        _startInTrayRequested = startInTray;
+        Title = $"speak-IT {UpdateService.VersionLabel(_updates.CurrentVersion)}";
+        if (_startInTrayRequested)
+        {
+            WindowState = WindowState.Minimized;
+            ShowInTaskbar = false;
+        }
         _settings = _settingsService.Load();
         OfflineModelCombo.ItemsSource = ModelManager.AvailableModels;
         _models.SelectedModelId = _settings.OfflineModel;
@@ -71,7 +79,8 @@ public partial class MainWindow : Window
         {
             _normalLeft = Left; _normalTop = Top;
             _normalWidth = ActualWidth; _normalHeight = ActualHeight;
-            if (_settings.CompactViewEnabled) EnterCompactView();
+            if (_startInTrayRequested) MinimizeToTray();
+            else if (_settings.CompactViewEnabled) EnterCompactView();
         };
         Loaded += async (_, _) =>
         {
@@ -128,11 +137,14 @@ public partial class MainWindow : Window
         {
             AutostartCheck.IsChecked = _autostart.IsEnabled;
             _settings.StartWithWindowsEnabled = AutostartCheck.IsChecked == true;
+            if (_settings.StartWithWindowsEnabled)
+                _settings.AutostartLaunchMode = _autostart.ConfiguredLaunchMode;
         }
         catch
         {
             AutostartCheck.IsChecked = false;
         }
+        AutostartModeCombo.SelectedIndex = _settings.AutostartLaunchMode == AutostartLaunchMode.Tray ? 1 : 0;
         VoiceCommandsCheck.IsChecked = _settings.VoiceCommandsEnabled;
         LocalCleanupCheck.IsChecked = _settings.LocalCleanupEnabled;
         AutomaticUpdateCheck.IsChecked = _settings.AutomaticUpdateCheckEnabled;
@@ -679,7 +691,7 @@ public partial class MainWindow : Window
     {
         _tray?.Dispose();
         _tray = null;
-        if (!_settings.TrayModeEnabled) return;
+        if (!_settings.TrayModeEnabled && !_startInTrayRequested) return;
         _tray = new TrayIconService();
         _tray.OpenRequested += () => Dispatcher.Invoke(RestoreFromTray);
         _tray.HelpRequested += () => Dispatcher.Invoke(OpenHelp);
@@ -917,7 +929,11 @@ public partial class MainWindow : Window
         _settings.ModeSwitchHotkey = selectedHotkeys[8];
         _settings.TrayModeEnabled = TrayModeCheck.IsChecked == true;
         var previousAutostart = _settings.StartWithWindowsEnabled;
+        var previousAutostartMode = _settings.AutostartLaunchMode;
         _settings.StartWithWindowsEnabled = AutostartCheck.IsChecked == true;
+        _settings.AutostartLaunchMode = (AutostartModeCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "Tray"
+            ? AutostartLaunchMode.Tray
+            : AutostartLaunchMode.Window;
         _settings.VoiceCommandsEnabled = VoiceCommandsCheck.IsChecked == true;
         _settings.LocalCleanupEnabled = LocalCleanupCheck.IsChecked == true;
         _settings.AutomaticUpdateCheckEnabled = AutomaticUpdateCheck.IsChecked == true;
@@ -932,10 +948,12 @@ public partial class MainWindow : Window
         {
             ActivateHotkeys();
             ConfigureTrayService();
-            _autostart.SetEnabled(_settings.StartWithWindowsEnabled);
+            _autostart.SetEnabled(_settings.StartWithWindowsEnabled, _settings.AutostartLaunchMode);
             _settingsService.Save(_settings);
             StatusText.Text = _settings.StartWithWindowsEnabled
-                ? "Einstellungen gespeichert. speak-IT startet künftig mit Windows."
+                ? _settings.AutostartLaunchMode == AutostartLaunchMode.Tray
+                    ? "Einstellungen gespeichert. speak-IT startet künftig mit Windows im Tray."
+                    : "Einstellungen gespeichert. speak-IT startet künftig mit Windows mit geöffnetem Fenster."
                 : "Einstellungen gespeichert. Windows-Autostart ist ausgeschaltet.";
         }
         catch (Exception ex)
@@ -947,7 +965,9 @@ public partial class MainWindow : Window
             _settings.ViewHotkey = previousHotkeys[7];
             _settings.ModeSwitchHotkey = previousHotkeys[8];
             _settings.StartWithWindowsEnabled = previousAutostart;
+            _settings.AutostartLaunchMode = previousAutostartMode;
             try { AutostartCheck.IsChecked = _autostart.IsEnabled; } catch { }
+            AutostartModeCombo.SelectedIndex = _settings.AutostartLaunchMode == AutostartLaunchMode.Tray ? 1 : 0;
             try { ActivateHotkeys(); } catch { /* The original shortcut may have become unavailable. */ }
             StatusText.Text = $"Einstellungen konnten nicht vollständig gespeichert werden: {ex.Message}";
             return;

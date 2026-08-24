@@ -42,7 +42,8 @@ Eigenes Wörterbuch und Anwendungsprofile stehen in `settings.json`. Sie können
 und Programmnamen enthalten. Offline-OCR verwendet ausschließlich die lokal mitinstallierten
 deutschen und englischen Tesseract-Sprachdaten.
 
-Bei aktiviertem Autostart hinterlegt speak-IT ausschließlich den Pfad zur ausführbaren App im
+Bei aktiviertem Autostart hinterlegt speak-IT ausschließlich den Pfad zur ausführbaren App und die
+lokale Startart (Hauptfenster oder Tray) im
 Windows-Eintrag `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\speak-IT`. Der Eintrag gilt
 nur für das aktuelle Benutzerkonto, enthält keine Aufnahme- oder Zugangsdaten und wird beim
 Ausschalten der Funktion oder bei der Deinstallation entfernt.

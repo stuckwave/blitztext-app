@@ -1,5 +1,5 @@
 #define MyAppName "speak-IT"
-#define MyAppVersion "0.9.3"
+#define MyAppVersion "0.9.4"
 #define MyAppPublisher "central-ai.de"
 #define MyAppURL "https://www.central-ai.de"
 #define MyAppExeName "speak-IT.exe"
@@ -58,9 +58,12 @@ Name: "{autodesktop}\speak-IT"; Filename: "{app}\{#MyAppExeName}"; Tasks: deskto
 [Tasks]
 Name: "desktopicon"; Description: "Desktop-Verknüpfung erstellen"; GroupDescription: "Zusätzliche Verknüpfungen:"
 Name: "autostart"; Description: "speak-IT automatisch mit Windows starten"; GroupDescription: "Zusätzliche Optionen:"; Flags: unchecked
+Name: "autostart\window"; Description: "Mit geöffnetem Hauptfenster starten"; Flags: exclusive
+Name: "autostart\tray"; Description: "Ausgeblendet im Tray starten"; Flags: exclusive unchecked
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Parameters: "--enable-autostart"; Tasks: autostart; Flags: runhidden waituntilterminated runasoriginaluser
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--enable-autostart"; Tasks: autostart\window; Flags: runhidden waituntilterminated runasoriginaluser
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--enable-autostart --start-in-tray"; Tasks: autostart\tray; Flags: runhidden waituntilterminated runasoriginaluser
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--show-whats-new"; Description: "speak-IT starten"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [UninstallRun]

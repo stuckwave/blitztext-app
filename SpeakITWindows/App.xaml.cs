@@ -16,7 +16,10 @@ public partial class App : System.Windows.Application
 
         if (e.Args.Contains("--enable-autostart", StringComparer.OrdinalIgnoreCase))
         {
-            new AutostartService().SetEnabled(true);
+            var installerLaunchMode = e.Args.Contains("--start-in-tray", StringComparer.OrdinalIgnoreCase)
+                ? AutostartLaunchMode.Tray
+                : AutostartLaunchMode.Window;
+            new AutostartService().SetEnabled(true, installerLaunchMode);
             Shutdown();
             return;
         }
@@ -29,7 +32,8 @@ public partial class App : System.Windows.Application
         }
 
         var forceWhatsNew = e.Args.Contains("--show-whats-new", StringComparer.OrdinalIgnoreCase);
-        MainWindow = new MainWindow(forceWhatsNew);
+        var startInTray = e.Args.Contains("--start-in-tray", StringComparer.OrdinalIgnoreCase);
+        MainWindow = new MainWindow(forceWhatsNew, startInTray);
         MainWindow.Show();
     }
 }

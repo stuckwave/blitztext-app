@@ -162,7 +162,13 @@
                    ToolTip="Beispiel: WINWORD.EXE | Improve | Einfügen"/>
           <CheckBox x:Name="AutostartCheck" Content="speak-IT automatisch mit Windows starten"
                     Foreground="#F4F4F5" Margin="0,8,0,4"/>
-          <TextBlock Text="Startet speak-IT bei der Anmeldung für das aktuelle Windows-Benutzerkonto."
+          <TextBlock Text="Darstellung beim Windows-Start" Margin="22,2,0,2"/>
+          <ComboBox x:Name="AutostartModeCombo" Margin="22,2,0,4"
+                    IsEnabled="{Binding ElementName=AutostartCheck, Path=IsChecked}">
+            <ComboBoxItem Content="Mit geöffnetem Hauptfenster starten" Tag="Window"/>
+            <ComboBoxItem Content="Ausgeblendet im Tray starten" Tag="Tray"/>
+          </ComboBox>
+          <TextBlock Text="Der Tray-Start hält Shortcuts und Aufnahme im Hintergrund bereit."
                      Foreground="#A1A1AA" TextWrapping="Wrap" Margin="22,0,0,4"/>
           <Separator Margin="0,10,0,10" Background="#343944"/>
           <TextBlock Text="Updates" FontWeight="SemiBold" Margin="0,0,0,4"/>

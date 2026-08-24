@@ -7,6 +7,13 @@ public static class WhatsNewService
 
     public static IReadOnlyList<string> GetItems(string version) => version switch
     {
+        "0.9.4" =>
+        [
+            "Die Versionsnummer wird jetzt direkt im Titel des Hauptfensters angezeigt.",
+            "Beim Windows-Autostart kannst du zwischen geöffnetem Hauptfenster und einem unauffälligen Start im Tray wählen.",
+            "Die gewünschte Autostart-Darstellung lässt sich sowohl im Installer als auch später in den Einstellungen festlegen.",
+            "Update-Downloads verwenden jetzt eindeutige temporäre Dateien und werden erst nach dem Schließen aller Dateizugriffe geprüft und freigegeben."
+        ],
         "0.9.3" =>
         [
             "Neue Updates werden in einem eigenen Hinweisfenster angekündigt und können auf später verschoben werden.",

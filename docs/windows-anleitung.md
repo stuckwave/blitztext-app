@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.9.3 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.9.4 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
@@ -140,14 +140,18 @@ vollständiges Beenden.
 
 ### Autostart mit Windows
 
-Aktiviere in den Einstellungen **speak-IT automatisch mit Windows starten**, damit die App nach der
-Anmeldung am aktuellen Windows-Benutzerkonto automatisch geöffnet wird. Die Funktion benötigt keine
-Administratorrechte und gilt nicht für andere Benutzerkonten des Computers. Nach dem Speichern
-bestätigt die Statuszeile, ob Autostart ein- oder ausgeschaltet ist.
+Aktiviere in den Einstellungen **speak-IT automatisch mit Windows starten**. Wähle anschließend unter
+**Darstellung beim Windows-Start**, ob speak-IT mit geöffnetem Hauptfenster oder ausgeblendet im Tray
+starten soll. Dieselbe Auswahl steht bereits im Installationsassistenten zur Verfügung. Der Tray-Start
+hält globale Shortcuts und Aufnahme im Hintergrund bereit, ohne beim Anmelden ein Fenster zu öffnen.
+Die Funktion benötigt keine Administratorrechte und gilt nur für das aktuelle Windows-Benutzerkonto.
+Nach dem Speichern bestätigt die Statuszeile die gewählte Startart.
 
 Beim Ausschalten entfernt speak-IT seinen Autostart-Eintrag wieder. Auch eine normale
-Deinstallation entfernt den Eintrag. In Verbindung mit dem Tray-Modus kann speak-IT nach dem
-Windows-Start platzsparend im Hintergrund genutzt werden.
+Deinstallation entfernt den Eintrag. Die Auswahl **im Tray starten** funktioniert unabhängig davon,
+ob Fenster später beim Minimieren oder Schließen automatisch in den Tray wechseln sollen.
+
+Die aktuell installierte Versionsnummer steht im Titel des Hauptfensters direkt hinter **speak-IT**.
 
 ## 8. Leistenansicht und Ansichtswechsel
 
@@ -253,7 +257,10 @@ Nach **Jetzt durchführen** stehen drei Möglichkeiten zur Verfügung:
 Ein Update wird nur ausführbar bereitgestellt, wenn das Release neben dem Installer eine passende
 `.sha256`-Datei enthält und die berechnete SHA-256-Prüfsumme übereinstimmt. Nur zur direkten
 Installation geladene Dateien liegen unter `%LocalAppData%\speak-IT\updates`; beim reinen Download
-gilt der im Speicherdialog gewählte Ort.
+gilt der im Speicherdialog gewählte Ort. Jeder Downloadversuch verwendet einen eindeutigen
+temporären Dateinamen. Alle Schreib- und Prüfvorgänge werden vollständig geschlossen, bevor die
+Datei als Installer freigegeben wird. Frühere Downloads oder laufende Installer blockieren dadurch
+keinen neuen Updateversuch.
 
 ## 15. Lokale Daten und Deinstallation
 

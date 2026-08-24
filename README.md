@@ -1,4 +1,4 @@
-# speak-IT 0.9.3
+# speak-IT 0.9.4
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
@@ -39,7 +39,9 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
   steuern Modus und Verhalten
 - **Drei Ansichten:** vollständiges Hauptfenster, frei positionierbare Vordergrundleiste und Tray
 - **Schneller Modellwechsel:** per Hotkey oder Schalter zwischen lokalem und API-Modell wechseln
-- **Windows-Autostart:** im Installer oder später in den Einstellungen aktivierbar
+- **Windows-Autostart:** im Installer oder später in den Einstellungen aktivierbar; wahlweise mit
+  geöffnetem Hauptfenster oder ausgeblendet im Tray
+- **Sichtbare Version:** die installierte Versionsnummer steht direkt im Titel des Hauptfensters
 - **Übersichtliche Oberfläche:** vollständige Startansicht ohne äußeren Scrollbalken sowie
   durchsuchbare Hilfe über `F1`, Hauptfenster, Leiste und Tray-Menü
 - **Neuerungen auf einen Blick:** nach Installation oder Versionswechsel erscheint einmalig ein
@@ -52,6 +54,8 @@ speak-IT ist eine App von [www.central-ai.de](https://www.central-ai.de).
 - **Kontrollierte Online-Nutzung:** Online-Funktionen werden nur mit eigenem API-Key verwendet
 - **Geprüfte Updates:** Hinweisfenster mit „Jetzt“ oder „Später“, Auswahl zwischen reinem Download
   und sofortiger Installation sowie SHA-256-Prüfung des Installers
+- **Robuste Update-Dateien:** eindeutige temporäre Downloads verhindern Sperrkonflikte mit früheren
+  oder noch geöffneten Installer-Dateien
 
 ### Installation, Modelle und Updates
 

@@ -18,9 +18,14 @@ public sealed record AppUpdate(
 public sealed partial class UpdateService
 {
     private const string LatestReleaseApi = "https://api.github.com/repos/stuckwave/speak-IT/releases/latest";
-    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(30) };
+    private readonly HttpClient _http;
 
-    public UpdateService() => _http.DefaultRequestHeaders.UserAgent.ParseAdd("speak-IT-Windows-Updater");
+    public UpdateService(HttpClient? httpClient = null)
+    {
+        _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        if (!_http.DefaultRequestHeaders.UserAgent.Any())
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("speak-IT-Windows-Updater");
+    }
 
     public Version CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0);
 
@@ -68,43 +73,56 @@ public sealed partial class UpdateService
         var defaultDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "speak-IT", "updates");
         var target = string.IsNullOrWhiteSpace(targetPath)
-            ? Path.Combine(defaultDirectory, $"speak-IT-Setup-{VersionLabel(update.Version)}.exe")
+            ? Path.Combine(defaultDirectory, $"speak-IT-Setup-{VersionLabel(update.Version)}-{Guid.NewGuid():N}.exe")
             : Path.GetFullPath(targetPath);
         var directory = Path.GetDirectoryName(target)
             ?? throw new InvalidOperationException("Der gewählte Speicherort ist ungültig.");
         Directory.CreateDirectory(directory);
-        var temporary = target + ".download";
+        var temporary = Path.Combine(directory, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}.download");
         try
         {
             using var response = await _http.GetAsync(update.InstallerUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
             var total = response.Content.Headers.ContentLength;
-            await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
-            await using var destination = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
-            var buffer = new byte[81920];
-            long received = 0;
-            int count;
-            while ((count = await source.ReadAsync(buffer, cancellationToken)) > 0)
+            await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken))
+            await using (var destination = new FileStream(
+                temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
             {
-                await destination.WriteAsync(buffer.AsMemory(0, count), cancellationToken);
-                received += count;
-                if (total is > 0) progress?.Report(received * 100d / total.Value);
+                var buffer = new byte[81920];
+                long received = 0;
+                int count;
+                while ((count = await source.ReadAsync(buffer, cancellationToken)) > 0)
+                {
+                    await destination.WriteAsync(buffer.AsMemory(0, count), cancellationToken);
+                    received += count;
+                    if (total is > 0) progress?.Report(received * 100d / total.Value);
+                }
+                await destination.FlushAsync(cancellationToken);
             }
-            await destination.FlushAsync(cancellationToken);
 
-            await using var verify = File.OpenRead(temporary);
-            var actual = Convert.ToHexString(await SHA256.HashDataAsync(verify, cancellationToken));
+            string actual;
+            await using (var verify = new FileStream(
+                temporary, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true))
+                actual = Convert.ToHexString(await SHA256.HashDataAsync(verify, cancellationToken));
             if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Die SHA-256-Prüfsumme des Downloads stimmt nicht mit dem Release überein.");
+
             File.Move(temporary, target, true);
             progress?.Report(100);
             return target;
         }
         catch
         {
-            File.Delete(temporary);
+            TryDelete(temporary);
             throw;
         }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { File.Delete(path); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     public static void StartInstaller(string path) => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });

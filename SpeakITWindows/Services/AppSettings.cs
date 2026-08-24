@@ -6,6 +6,12 @@ public enum TranscriptionMode
     Online
 }
 
+public enum AutostartLaunchMode
+{
+    Window,
+    Tray
+}
+
 public sealed class AppSettings
 {
     public TranscriptionMode Mode { get; set; } = TranscriptionMode.Offline;
@@ -22,6 +28,7 @@ public sealed class AppSettings
     public string ModeSwitchHotkey { get; set; } = "F4";
     public bool TrayModeEnabled { get; set; }
     public bool StartWithWindowsEnabled { get; set; }
+    public AutostartLaunchMode AutostartLaunchMode { get; set; } = AutostartLaunchMode.Window;
     public bool VoiceCommandsEnabled { get; set; } = true;
     public bool AutomaticUpdateCheckEnabled { get; set; } = true;
     public string LastSeenWhatsNewVersion { get; set; } = string.Empty;
