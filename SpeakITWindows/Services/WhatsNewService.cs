@@ -7,7 +7,7 @@ public static class WhatsNewService
 
     public static IReadOnlyList<string> GetItems(string version) => version switch
     {
-        "0.9.2" =>
+        "0.9.3" =>
         [
             "Neue Updates werden in einem eigenen Hinweisfenster angekündigt und können auf später verschoben werden.",
             "Beim Aktualisieren kannst du zwischen reinem Download mit frei wählbarem Speicherort und direkter Installation wählen.",

@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.9.2 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.9.3 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 

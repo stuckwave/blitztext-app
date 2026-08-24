@@ -1,4 +1,4 @@
-# speak-IT 0.9.2
+# speak-IT 0.9.3
 
 **speak-IT** ist eine native Windows-App für Sprache-zu-Text, Textüberarbeitung und kombinierte
 Text-/Screenshot-Workflows. Die Transkription kann vollständig lokal mit Whisper.net erfolgen oder
