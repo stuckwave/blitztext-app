@@ -1,5 +1,5 @@
 #define MyAppName "speak-IT"
-#define MyAppVersion "0.9.1"
+#define MyAppVersion "0.9.2"
 #define MyAppPublisher "central-ai.de"
 #define MyAppURL "https://www.central-ai.de"
 #define MyAppExeName "speak-IT.exe"
@@ -61,7 +61,7 @@ Name: "autostart"; Description: "speak-IT automatisch mit Windows starten"; Grou
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--enable-autostart"; Tasks: autostart; Flags: runhidden waituntilterminated runasoriginaluser
-Filename: "{app}\{#MyAppExeName}"; Description: "speak-IT starten"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--show-whats-new"; Description: "speak-IT starten"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [UninstallRun]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--disable-autostart"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveSpeakITAutostart"

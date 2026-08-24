@@ -55,7 +55,8 @@ public sealed partial class UpdateService
     public async Task<string> DownloadVerifiedInstallerAsync(
         AppUpdate update,
         IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? targetPath = null)
     {
         if (update.InstallerUrl is null || update.ChecksumUrl is null)
             throw new InvalidOperationException("Für dieses Release fehlt der Installer oder seine SHA-256-Prüfsumme.");
@@ -64,10 +65,14 @@ public sealed partial class UpdateService
         var expected = Sha256Pattern().Match(checksumText).Value.ToUpperInvariant();
         if (expected.Length != 64) throw new InvalidOperationException("Die veröffentlichte SHA-256-Prüfsumme ist ungültig.");
 
-        var directory = Path.Combine(
+        var defaultDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "speak-IT", "updates");
+        var target = string.IsNullOrWhiteSpace(targetPath)
+            ? Path.Combine(defaultDirectory, $"speak-IT-Setup-{VersionLabel(update.Version)}.exe")
+            : Path.GetFullPath(targetPath);
+        var directory = Path.GetDirectoryName(target)
+            ?? throw new InvalidOperationException("Der gewählte Speicherort ist ungültig.");
         Directory.CreateDirectory(directory);
-        var target = Path.Combine(directory, $"speak-IT-Setup-{VersionLabel(update.Version)}.exe");
         var temporary = target + ".download";
         try
         {

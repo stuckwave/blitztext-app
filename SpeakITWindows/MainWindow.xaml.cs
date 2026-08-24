@@ -53,7 +53,7 @@ public partial class MainWindow : Window
     private Guid? _currentArchiveId;
     private ArchiveWindow? _archiveWindow;
 
-    public MainWindow()
+    public MainWindow(bool forceWhatsNew = false)
     {
         DataMigrationService.MigratePreviousName();
         InitializeComponent();
@@ -75,6 +75,7 @@ public partial class MainWindow : Window
         };
         Loaded += async (_, _) =>
         {
+            ShowWhatsNewIfNeeded(forceWhatsNew);
             if (_settings.AutomaticUpdateCheckEnabled) await CheckForUpdatesAsync(false);
         };
         Closing += OnWindowClosing;
@@ -552,6 +553,17 @@ public partial class MainWindow : Window
         _helpWindow.Activate();
     }
 
+    private void ShowWhatsNewIfNeeded(bool force)
+    {
+        var version = UpdateService.VersionLabel(_updates.CurrentVersion);
+        if (!WhatsNewService.ShouldShow(version, _settings.LastSeenWhatsNewVersion, force)) return;
+
+        var window = new WhatsNewWindow(version, WhatsNewService.GetItems(version)) { Owner = this };
+        window.ShowDialog();
+        _settings.LastSeenWhatsNewVersion = version;
+        _settingsService.Save(_settings);
+    }
+
     private void OpenSettings()
     {
         RestoreFromTray();
@@ -781,10 +793,45 @@ public partial class MainWindow : Window
             }
 
             UpdateStatusText.Text = $"speak-IT {UpdateService.VersionLabel(update.Version)} ist verfügbar.";
-            var answer = System.Windows.MessageBox.Show(
-                $"speak-IT {UpdateService.VersionLabel(update.Version)} ist verfügbar. Soll der geprüfte Installer jetzt heruntergeladen werden?",
-                "speak-IT Update", MessageBoxButton.YesNo, MessageBoxImage.Information);
-            if (answer != MessageBoxResult.Yes) return;
+            var availableVersion = UpdateService.VersionLabel(update.Version);
+            var prompt = new UpdateAvailableWindow(UpdateService.VersionLabel(_updates.CurrentVersion), availableVersion)
+            {
+                Owner = this
+            };
+            if (prompt.ShowDialog() != true || !prompt.PerformNow)
+            {
+                UpdateStatusText.Text = $"speak-IT {availableVersion} ist verfügbar – Update wurde auf später verschoben.";
+                return;
+            }
+
+            var actionDialog = new UpdateActionWindow { Owner = this };
+            if (actionDialog.ShowDialog() != true || actionDialog.Choice == UpdateActionChoice.Cancel)
+            {
+                UpdateStatusText.Text = $"speak-IT {availableVersion} ist verfügbar – Update wurde abgebrochen.";
+                return;
+            }
+
+            string? selectedTarget = null;
+            if (actionDialog.Choice == UpdateActionChoice.DownloadOnly)
+            {
+                var downloads = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                var saveDialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    Title = "speak-IT Update speichern",
+                    FileName = $"speak-IT-Setup-{availableVersion}.exe",
+                    DefaultExt = ".exe",
+                    Filter = "Windows-Installer (*.exe)|*.exe",
+                    AddExtension = true,
+                    OverwritePrompt = true,
+                    InitialDirectory = Directory.Exists(downloads) ? downloads : null
+                };
+                if (saveDialog.ShowDialog(this) != true)
+                {
+                    UpdateStatusText.Text = $"speak-IT {availableVersion} ist verfügbar – kein Speicherort ausgewählt.";
+                    return;
+                }
+                selectedTarget = saveDialog.FileName;
+            }
 
             UpdateProgress.Visibility = Visibility.Visible;
             var progress = new Progress<double>(value =>
@@ -792,11 +839,17 @@ public partial class MainWindow : Window
                 UpdateProgress.Value = value;
                 UpdateStatusText.Text = $"Update wird heruntergeladen und geprüft: {value:0}%";
             });
-            var installer = await _updates.DownloadVerifiedInstallerAsync(update, progress);
-            UpdateStatusText.Text = "Download und SHA-256-Prüfung erfolgreich.";
-            if (System.Windows.MessageBox.Show(
-                "Das Update wurde sicher heruntergeladen. Jetzt installieren und speak-IT schließen?",
-                "speak-IT Update installieren", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            var installer = await _updates.DownloadVerifiedInstallerAsync(update, progress, targetPath: selectedTarget);
+            if (actionDialog.Choice == UpdateActionChoice.DownloadOnly)
+            {
+                UpdateStatusText.Text = $"Update wurde geprüft und gespeichert: {installer}";
+                System.Windows.MessageBox.Show(
+                    $"Das geprüfte Update wurde erfolgreich gespeichert:\n\n{installer}",
+                    "speak-IT Update gespeichert", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            UpdateStatusText.Text = "Download und SHA-256-Prüfung erfolgreich. Installation wird gestartet …";
             UpdateService.StartInstaller(installer);
             ExitApplication();
         }

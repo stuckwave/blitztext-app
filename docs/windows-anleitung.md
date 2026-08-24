@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.9.1 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.9.2 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
@@ -34,6 +34,14 @@ Die Startansicht passt in das normale Programmfenster und wird ohne äußeren Sc
 angezeigt. Direkt unter dem Header befinden sich **Hilfe**, **Leiste** und **Einstellungen**. Nur der
 umfangreiche Einstellungsbereich besitzt innerhalb seiner eigenen Fläche einen Scrollbalken, wenn
 nicht alle Optionen gleichzeitig in das Fenster passen.
+
+Nach einer normalen Neuinstallation öffnet der Installer speak-IT mit dem Fenster **Neu in
+speak-IT**. Es fasst die wichtigsten Änderungen der installierten Version zusammen. Mit **Los
+geht's** oder dem Schließen des Fensters wird die Version als gelesen gespeichert. Bei normalen
+weiteren Programmstarts erscheint das Fenster nicht erneut. Nach einem Versionswechsel wird es für
+die neue Version einmalig wieder angezeigt. Wird speak-IT im Installer nicht sofort gestartet,
+erscheint die Übersicht beim ersten späteren Start, sofern diese Version noch nicht als gelesen
+gespeichert wurde.
 
 - **Tiny (75 MB):** sehr schnell, für einfache Diktate
 - **Base (142 MB):** schnell mit besserer Erkennung
@@ -230,11 +238,22 @@ die aktualisierte Fassung automatisch in speak-IT eingebettet.
 
 speak-IT kann beim Start im Hintergrund das neueste GitHub Release prüfen. Ohne Internet läuft die
 App normal offline weiter. Alternativ lässt sich die Prüfung in den Einstellungen abschalten oder
-manuell starten. Download und Installation benötigen jeweils eine ausdrückliche Zustimmung.
+manuell starten.
+
+Wird eine neue Version gefunden, öffnet sich ein Hinweisfenster mit **Jetzt durchführen** und
+**Später**. Bei **Später** bleibt speak-IT geöffnet und fragt beim nächsten erfolgreichen Fund erneut.
+Nach **Jetzt durchführen** stehen drei Möglichkeiten zur Verfügung:
+
+- **Nur herunterladen:** Ein Windows-Speicherdialog fragt nach Dateiname und Zielordner. Nach dem
+  Download und der erfolgreichen Prüfung bleibt speak-IT geöffnet und zeigt den Speicherort an.
+- **Herunterladen und ausführen:** Der Installer wird in den lokalen Updateordner geladen, geprüft,
+  gestartet und speak-IT anschließend geschlossen.
+- **Abbrechen:** Es wird nichts heruntergeladen oder gestartet.
 
 Ein Update wird nur ausführbar bereitgestellt, wenn das Release neben dem Installer eine passende
-`.sha256`-Datei enthält und die berechnete SHA-256-Prüfsumme übereinstimmt. Geprüfte Downloads liegen
-vorübergehend unter `%LocalAppData%\speak-IT\updates`.
+`.sha256`-Datei enthält und die berechnete SHA-256-Prüfsumme übereinstimmt. Nur zur direkten
+Installation geladene Dateien liegen unter `%LocalAppData%\speak-IT\updates`; beim reinen Download
+gilt der im Speicherdialog gewählte Ort.
 
 ## 15. Lokale Daten und Deinstallation
 

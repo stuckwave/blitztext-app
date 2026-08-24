@@ -14,6 +14,10 @@ Assert(CustomDictionaryProcessor.Apply("zentral ai ist gut", "zentral ai=central
 Assert(LocalTextCleanupService.Clean("hallo  ,welt. test") == "Hallo, welt. Test", "Textbereinigung fehlgeschlagen");
 var profile = ApplicationProfileService.Find("WINWORD.EXE | Improve | Einfügen", "winword.exe");
 Assert(profile is { Workflow: WorkflowMode.Improve, AutoPaste: true }, "App-Profil fehlgeschlagen");
+Assert(WhatsNewService.GetItems("0.9.2").Count >= 3, "Neuerungen für die aktuelle Version fehlen");
+Assert(WhatsNewService.ShouldShow("0.9.2", "0.9.1", false), "Neuerungen nach Versionswechsel fehlen");
+Assert(!WhatsNewService.ShouldShow("0.9.2", "0.9.2", false), "Neuerungen würden bei jedem Start erscheinen");
+Assert(WhatsNewService.ShouldShow("0.9.2", "0.9.2", true), "Installer kann Neuerungen nicht erzwingen");
 
 var sourceAudio = Path.Combine(Path.GetTempPath(), "speak-IT-source-" + Guid.NewGuid().ToString("N") + ".wav");
 string? convertedAudio = null;

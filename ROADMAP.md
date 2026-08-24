@@ -10,6 +10,8 @@
 - vollständig sichtbare Startansicht mit Navigation unter dem Header
 - lokale deutsche Sprachbefehle für Formatierung und Korrekturen
 - automatische Updateprüfung mit SHA-256-geprüften Installern
+- Update-Hinweis mit späterer Erinnerung, freiem Speicherort oder direkter Installation
+- einmalige Neuerungen-Übersicht nach Installation und Versionswechsel
 - hardwarebasierte Modellempfehlung und Entfernen installierter Modelle
 - grafischer Installer mit Abhängigkeitsprüfung und Einstellungsübernahme
 - optionale direkte Texteingabe und anwendungsspezifische Profile

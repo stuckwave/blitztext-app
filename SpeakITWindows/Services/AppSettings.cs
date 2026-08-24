@@ -24,6 +24,7 @@ public sealed class AppSettings
     public bool StartWithWindowsEnabled { get; set; }
     public bool VoiceCommandsEnabled { get; set; } = true;
     public bool AutomaticUpdateCheckEnabled { get; set; } = true;
+    public string LastSeenWhatsNewVersion { get; set; } = string.Empty;
     public bool AutoPasteEnabled { get; set; }
     public bool AutoArchiveEnabled { get; set; }
     public bool AutomaticOcrEnabled { get; set; }

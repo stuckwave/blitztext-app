@@ -1,0 +1,31 @@
+<Window x:Class="SpeakITWindows.UpdateActionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="speak-IT Update durchführen" Icon="Assets/speak-IT.ico"
+        Width="650" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="#111318" ShowInTaskbar="False">
+  <Window.Resources>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F4F4F5"/></Style>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="15,10"/><Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="24">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TextBlock Text="Wie soll das Update durchgeführt werden?" FontSize="21" FontWeight="Bold" Foreground="#FFCC33"/>
+    <StackPanel Grid.Row="1" Margin="0,14,0,22">
+      <TextBlock Text="Nur herunterladen" FontWeight="SemiBold"/>
+      <TextBlock Text="Du wählst selbst aus, in welchem Ordner der geprüfte Installer gespeichert wird."
+                 Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,3,0,11"/>
+      <TextBlock Text="Herunterladen und ausführen" FontWeight="SemiBold"/>
+      <TextBlock Text="speak-IT lädt den Installer, prüft ihn und startet anschließend die Installation."
+                 Foreground="#A1A1AA" TextWrapping="Wrap" Margin="0,3,0,0"/>
+    </StackPanel>
+    <WrapPanel Grid.Row="2" HorizontalAlignment="Right">
+      <Button Content="Abbrechen" Background="#343944" Foreground="White" Click="Cancel_Click"/>
+      <Button Content="Nur herunterladen" Background="#343944" Foreground="White" Click="DownloadOnly_Click"/>
+      <Button Content="Herunterladen und ausführen" Background="#FFCC33" Foreground="#111318" Click="DownloadAndRun_Click"/>
+    </WrapPanel>
+  </Grid>
+</Window>

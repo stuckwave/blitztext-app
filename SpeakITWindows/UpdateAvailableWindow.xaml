@@ -1,0 +1,33 @@
+<Window x:Class="SpeakITWindows.UpdateAvailableWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="speak-IT Update verfügbar" Icon="Assets/speak-IT.ico"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="#111318" ShowInTaskbar="False">
+  <Window.Resources>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F4F4F5"/></Style>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="24">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Orientation="Horizontal">
+      <Image Source="Assets/Branding/speak-IT-logo.png" Width="58" Height="58" Margin="0,0,16,0"/>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Update verfügbar" FontSize="23" FontWeight="Bold" Foreground="#FFCC33"/>
+        <TextBlock x:Name="VersionText" Foreground="#A1A1AA" Margin="0,3,0,0"/>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Grid.Row="1" Margin="0,20,0,22">
+      <TextBlock Text="Eine neue Version von speak-IT steht bereit." FontSize="16" FontWeight="SemiBold"/>
+      <TextBlock Text="Du kannst das Update jetzt durchführen oder zu einem späteren Zeitpunkt erneut prüfen. Vor der Verwendung wird der Download mit SHA-256 geprüft."
+                 TextWrapping="Wrap" Foreground="#C4C4CC" Margin="0,8,0,0" LineHeight="21"/>
+    </StackPanel>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Später" Background="#343944" Foreground="White" Click="Later_Click"/>
+      <Button Content="Jetzt durchführen" Background="#FFCC33" Foreground="#111318" Click="Now_Click"/>
+    </StackPanel>
+  </Grid>
+</Window>

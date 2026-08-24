@@ -28,7 +28,8 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        MainWindow = new MainWindow();
+        var forceWhatsNew = e.Args.Contains("--show-whats-new", StringComparer.OrdinalIgnoreCase);
+        MainWindow = new MainWindow(forceWhatsNew);
         MainWindow.Show();
     }
 }
