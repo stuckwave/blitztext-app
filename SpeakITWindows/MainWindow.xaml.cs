@@ -21,6 +21,20 @@ public partial class MainWindow : Window
 {
     private enum WindowView { Normal, Compact, Tray }
 
+    private const double ExpandedCompactWidth = 760;
+    private const double CollapsedCompactWidth = 130;
+    private const double CompactHeight = 58;
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom,
+        int ellipseWidth, int ellipseHeight);
+
+    [DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr window, IntPtr region, bool redraw);
+
     private static readonly string[] AvailableHotkeys =
         [.. Enumerable.Range(1, 12).Select(i => $"F{i}"),
          .. Enumerable.Range('A', 26).Select(i => ((char)i).ToString()),
@@ -53,6 +67,9 @@ public partial class MainWindow : Window
     private Guid? _currentArchiveId;
     private ArchiveWindow? _archiveWindow;
     private readonly bool _startInTrayRequested;
+    private System.Windows.Point _compactPointerDown;
+    private bool _compactPointerActive;
+    private bool _compactPointerMoved;
 
     public MainWindow(bool forceWhatsNew = false, bool startInTray = false)
     {
@@ -638,7 +655,7 @@ public partial class MainWindow : Window
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         MinWidth = 0; MinHeight = 0;
-        Width = 760; Height = 58;
+        ApplyCompactBarState();
         Topmost = true;
         ShowInTaskbar = true;
         Show();
@@ -652,12 +669,14 @@ public partial class MainWindow : Window
         _currentView = WindowView.Compact;
         _settings.CompactViewEnabled = true;
         _settingsService.Save(_settings);
+        ApplyCompactWindowRegion();
         Activate();
     }
 
     private void ShowNormalView()
     {
         if (_currentView == WindowView.Compact) SaveCompactPosition();
+        ClearCompactWindowRegion();
         Show();
         WindowState = WindowState.Normal;
         Topmost = false;
@@ -675,15 +694,86 @@ public partial class MainWindow : Window
         Activate();
     }
 
+    private void ToggleCompactBar_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.CompactBarCollapsed = !_settings.CompactBarCollapsed;
+        ApplyCompactBarState();
+        KeepCompactBarOnScreen();
+        _settingsService.Save(_settings);
+    }
+
+    private void ApplyCompactBarState()
+    {
+        CompactActions.Visibility = _settings.CompactBarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        CompactDragHint.Visibility = _settings.CompactBarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        Width = _settings.CompactBarCollapsed ? CollapsedCompactWidth : ExpandedCompactWidth;
+        Height = CompactHeight;
+        ApplyCompactWindowRegion();
+    }
+
+    private void KeepCompactBarOnScreen()
+    {
+        Left = Math.Clamp(Left, SystemParameters.VirtualScreenLeft,
+            SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - Width);
+        Top = Math.Clamp(Top, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - Height);
+        SaveCompactPosition();
+    }
+
     private void CompactBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
+        _compactPointerDown = e.GetPosition(this);
+        _compactPointerActive = true;
+        _compactPointerMoved = false;
+        CompactBar.CaptureMouse();
+    }
+
+    private void CompactBar_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_compactPointerActive || e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
+        var current = e.GetPosition(this);
+        if (Math.Abs(current.X - _compactPointerDown.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(current.Y - _compactPointerDown.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+
+        _compactPointerMoved = true;
+        _compactPointerActive = false;
+        CompactBar.ReleaseMouseCapture();
         try
         {
             DragMove();
             SaveCompactPosition();
         }
         catch (InvalidOperationException) { }
+    }
+
+    private void CompactBar_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (!_compactPointerActive) return;
+        _compactPointerActive = false;
+        CompactBar.ReleaseMouseCapture();
+        if (_settings.CompactBarCollapsed && !_compactPointerMoved)
+            ToggleCompactBar_Click(sender, e);
+    }
+
+    private void ApplyCompactWindowRegion()
+    {
+        if (!IsLoaded || _currentView == WindowView.Normal) return;
+        var source = PresentationSource.FromVisual(this);
+        var scale = source?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
+        var width = Math.Max(1, (int)Math.Ceiling(Width * scale.M11));
+        var height = Math.Max(1, (int)Math.Ceiling(Height * scale.M22));
+        var radius = Math.Max(1, (int)Math.Ceiling(12 * Math.Max(scale.M11, scale.M22)));
+        var region = CreateRoundRectRgn(0, 0, width + 1, height + 1, radius, radius);
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero || SetWindowRgn(handle, region, true) == 0)
+            DeleteObject(region);
+    }
+
+    private void ClearCompactWindowRegion()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle != IntPtr.Zero) SetWindowRgn(handle, IntPtr.Zero, true);
     }
 
     private void SaveCompactPosition()

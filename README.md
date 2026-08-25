@@ -97,7 +97,8 @@ bereitliegenden Screenshot.
 Der Ansichts-Hotkey wechselt bei aktiviertem Tray-Modus zyklisch zwischen Großansicht,
 Leistenansicht und Tray. Ohne Tray-Modus wechselt er zwischen Groß- und Leistenansicht. Die kompakte
 Leiste kann an ihrer freien Fläche verschoben werden; Position und Leistenansicht bleiben für den
-nächsten Start gespeichert.
+nächsten Start gespeichert. Über **◀** lässt sie sich auf Logo und Status reduzieren; ein Klick auf
+diesen Minimalbalken öffnet wieder die vollständige Leiste. Auch dieser Zustand wird gespeichert.
 
 Mit dem Modellwechsel-Hotkey – standardmäßig `Strg+F4` – oder der Schaltfläche **Lokal/API** in der
 Leistenansicht kann direkt zwischen dem ausgewählten lokalen Whisper-Modell und dem ausgewählten

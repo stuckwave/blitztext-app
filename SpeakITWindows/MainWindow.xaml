@@ -227,9 +227,11 @@
     </Grid>
   </Grid>
 
-  <Border x:Name="CompactBar" Visibility="Collapsed" Margin="1" Padding="10,7"
+  <Border x:Name="CompactBar" Visibility="Collapsed" Margin="0" Padding="10,7"
           CornerRadius="11" Background="#F2111318" BorderBrush="#4DFFCC33" BorderThickness="1"
-          MouseLeftButtonDown="CompactBar_MouseLeftButtonDown">
+          ClipToBounds="True"
+          MouseLeftButtonDown="CompactBar_MouseLeftButtonDown"
+          MouseMove="CompactBar_MouseMove" MouseLeftButtonUp="CompactBar_MouseLeftButtonUp">
     <Grid>
       <Grid.Resources>
         <Style x:Key="CompactButton" TargetType="Button">
@@ -241,15 +243,16 @@
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <StackPanel x:Name="CompactStatusPanel" Orientation="Horizontal" VerticalAlignment="Center"
+                  ToolTip="Leiste ziehen; im Minimalzustand anklicken, um sie aufzuklappen">
         <Image Source="Assets/Branding/speak-IT-logo.png" Width="34" Height="34" Margin="0,0,9,0"/>
         <Ellipse Width="9" Height="9" Fill="{Binding Fill, ElementName=StatusDot}" Margin="0,0,7,0"/>
         <TextBlock Text="{Binding Text, ElementName=StatusHeadline}" FontWeight="SemiBold"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
-      <TextBlock Grid.Column="1" Text="Zum Verschieben hier ziehen" Foreground="#71717A" FontSize="11"
+      <TextBlock x:Name="CompactDragHint" Grid.Column="1" Text="Zum Verschieben hier ziehen" Foreground="#71717A" FontSize="11"
                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+      <StackPanel x:Name="CompactActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
         <Button Style="{StaticResource CompactButton}" Content="{Binding Content, ElementName=RecordButton}"
                 IsEnabled="{Binding IsEnabled, ElementName=RecordButton}" Click="Record_Click" ToolTip="Aufnahme starten oder stoppen"/>
         <Button Style="{StaticResource CompactButton}" Content="Kopieren" Click="Copy_Click"
@@ -264,6 +267,8 @@
                 Background="#343944" Foreground="White" ToolTip="Vollständige Hilfe öffnen (F1)"/>
         <Button Style="{StaticResource CompactButton}" Content="A" Click="OpenArchive_Click"
                 Background="#343944" Foreground="White" ToolTip="Verschlüsseltes Archiv öffnen"/>
+        <Button Style="{StaticResource CompactButton}" Content="◀" Click="ToggleCompactBar_Click"
+                Background="#343944" Foreground="White" ToolTip="Leiste auf Logo und Status einklappen"/>
         <Button Style="{StaticResource CompactButton}" Content="▢" Click="ToggleView_Click"
                 Background="#343944" Foreground="White" ToolTip="Zur nächsten Ansicht wechseln"/>
       </StackPanel>

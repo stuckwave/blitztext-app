@@ -39,6 +39,7 @@ public sealed class AppSettings
     public string CustomDictionary { get; set; } = string.Empty;
     public string ApplicationProfiles { get; set; } = string.Empty;
     public bool CompactViewEnabled { get; set; }
+    public bool CompactBarCollapsed { get; set; }
     public double? CompactLeft { get; set; }
     public double? CompactTop { get; set; }
 }

@@ -174,6 +174,11 @@ Transkriptionsmodus. Ein Klick darauf oder der frei belegbare Modellwechsel-Hotk
 zum jeweils anderen Modus. Standardmäßig ist `Strg+F4` belegt. Die Auswahl wird sofort gespeichert;
 während einer laufenden Aufnahme oder Verarbeitung ist der Wechsel gesperrt.
 
+Mit der Schaltfläche **◀** wird die Leistenansicht auf einen kleinen, abgerundeten Balken reduziert,
+der nur das speak-IT-Logo und den aktuellen Status zeigt. Der Minimalbalken bleibt frei
+positionierbar und immer im Vordergrund. Ein kurzer Klick auf den Minimalbalken öffnet wieder die
+vollständige Leiste. Position und eingeklappter Zustand werden gespeichert.
+
 ## 9. Direkte Texteingabe, Wörterbuch und App-Profile
 
 Mit **Transkript automatisch in die zuvor aktive Anwendung einfügen** kopiert speak-IT den fertigen
