@@ -165,6 +165,9 @@ public partial class MainWindow : Window
         VoiceCommandsCheck.IsChecked = _settings.VoiceCommandsEnabled;
         LocalCleanupCheck.IsChecked = _settings.LocalCleanupEnabled;
         AutomaticUpdateCheck.IsChecked = _settings.AutomaticUpdateCheckEnabled;
+        UpdateStatusText.Text = _settings.LastSuccessfulUpdateCheck is { } lastCheck
+            ? $"Letzte erfolgreiche Prüfung: {lastCheck.ToLocalTime():dd.MM.yyyy HH:mm}."
+            : "Noch keine erfolgreiche Updateprüfung gespeichert.";
         AutoPasteCheck.IsChecked = _settings.AutoPasteEnabled;
         AutoArchiveCheck.IsChecked = _settings.AutoArchiveEnabled;
         AutomaticOcrCheck.IsChecked = _settings.AutomaticOcrEnabled;
@@ -911,17 +914,39 @@ public partial class MainWindow : Window
         _updateCheckRunning = true;
         CheckUpdateButton.IsEnabled = false;
         UpdateStatusText.Text = "Update wird geprüft …";
+        if (!interactive) StatusText.Text = "speak-IT sucht nach Updates …";
+        DiagnosticLogService.Write("update-check-started", new
+        {
+            Interactive = interactive,
+            CurrentVersion = UpdateService.VersionLabel(_updates.CurrentVersion)
+        });
         try
         {
             var update = await _updates.CheckAsync();
+            _settings.LastSuccessfulUpdateCheck = DateTimeOffset.Now;
+            _settingsService.Save(_settings);
             if (update is null)
             {
                 UpdateStatusText.Text = $"speak-IT {UpdateService.VersionLabel(_updates.CurrentVersion)} ist aktuell.";
+                if (!interactive)
+                    StatusText.Text = $"Updateprüfung abgeschlossen: speak-IT {UpdateService.VersionLabel(_updates.CurrentVersion)} ist aktuell.";
+                DiagnosticLogService.Write("update-check-current", new
+                {
+                    CurrentVersion = UpdateService.VersionLabel(_updates.CurrentVersion)
+                });
                 return;
             }
 
             UpdateStatusText.Text = $"speak-IT {UpdateService.VersionLabel(update.Version)} ist verfügbar.";
             var availableVersion = UpdateService.VersionLabel(update.Version);
+            DiagnosticLogService.Write("update-available", new
+            {
+                CurrentVersion = UpdateService.VersionLabel(_updates.CurrentVersion),
+                AvailableVersion = availableVersion,
+                update.TagName
+            });
+            if (_currentView == WindowView.Tray || !IsVisible || WindowState == WindowState.Minimized)
+                RestoreFromTray();
             var prompt = new UpdateAvailableWindow(UpdateService.VersionLabel(_updates.CurrentVersion), availableVersion)
             {
                 Owner = this
@@ -983,9 +1008,16 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            DiagnosticLogService.Write("update-check-failed", new
+            {
+                Interactive = interactive,
+                Error = ex.Message
+            });
             UpdateStatusText.Text = interactive
                 ? $"Updateprüfung fehlgeschlagen: {ex.Message}"
                 : "Updateprüfung derzeit nicht möglich. Der Offlinebetrieb bleibt verfügbar.";
+            if (!interactive)
+                StatusText.Text = "Updateprüfung derzeit nicht möglich. Der Offlinebetrieb bleibt verfügbar.";
         }
         finally
         {

@@ -17,14 +17,23 @@ Assert(CustomDictionaryProcessor.Apply("zentral ai ist gut", "zentral ai=central
 Assert(LocalTextCleanupService.Clean("hallo  ,welt. test") == "Hallo, welt. Test", "Textbereinigung fehlgeschlagen");
 var profile = ApplicationProfileService.Find("WINWORD.EXE | Improve | Einfügen", "winword.exe");
 Assert(profile is { Workflow: WorkflowMode.Improve, AutoPaste: true }, "App-Profil fehlgeschlagen");
-Assert(WhatsNewService.GetItems("0.9.5").Count >= 5, "Neuerungen für die aktuelle Version fehlen");
-Assert(WhatsNewService.ShouldShow("0.9.5", "0.9.4", false), "Neuerungen nach Versionswechsel fehlen");
-Assert(!WhatsNewService.ShouldShow("0.9.5", "0.9.5", false), "Neuerungen würden bei jedem Start erscheinen");
-Assert(WhatsNewService.ShouldShow("0.9.5", "0.9.5", true), "Installer kann Neuerungen nicht erzwingen");
+Assert(WhatsNewService.GetItems("0.9.6").Count >= 5, "Neuerungen für die aktuelle Version fehlen");
+Assert(WhatsNewService.ShouldShow("0.9.6", "0.9.5", false), "Neuerungen nach Versionswechsel fehlen");
+Assert(!WhatsNewService.ShouldShow("0.9.6", "0.9.6", false), "Neuerungen würden bei jedem Start erscheinen");
+Assert(WhatsNewService.ShouldShow("0.9.6", "0.9.6", true), "Installer kann Neuerungen nicht erzwingen");
 Assert(AutostartService.BuildStartupCommand(@"C:\Program Files\speak-IT\speak-IT.exe", AutostartLaunchMode.Window) ==
        "\"C:\\Program Files\\speak-IT\\speak-IT.exe\"", "Autostart-Fensterbefehl fehlerhaft");
 Assert(AutostartService.BuildStartupCommand(@"C:\Program Files\speak-IT\speak-IT.exe", AutostartLaunchMode.Tray).EndsWith(" --start-in-tray", StringComparison.Ordinal),
        "Autostart-Traybefehl fehlerhaft");
+
+using (var updateCheckHttp = new HttpClient(new UpdateCheckHandler()))
+{
+    var availableUpdate = await new UpdateService(updateCheckHttp).CheckAsync();
+    Assert(availableUpdate is { Version.Major: 99 } &&
+           availableUpdate.InstallerUrl?.AbsoluteUri.EndsWith("speak-IT-Setup-99.0.0.exe", StringComparison.Ordinal) == true &&
+           availableUpdate.ChecksumUrl?.AbsoluteUri.EndsWith("speak-IT-Setup-99.0.0.exe.sha256", StringComparison.Ordinal) == true,
+        "GitHub-Release wurde bei der Updateprüfung nicht erkannt");
+}
 
 using (var activated = new ManualResetEventSlim())
 {
@@ -107,5 +116,26 @@ sealed class UpdateDownloadHandler(byte[] installer, string checksum) : HttpMess
             ? new StringContent($"{checksum}  speak-IT-Setup-test.exe")
             : new ByteArrayContent(installer);
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+    }
+}
+
+sealed class UpdateCheckHandler : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        const string json = """
+            {
+              "tag_name": "v99.0.0",
+              "html_url": "https://example.test/releases/v99.0.0",
+              "assets": [
+                { "name": "speak-IT-Setup-99.0.0.exe", "browser_download_url": "https://example.test/speak-IT-Setup-99.0.0.exe" },
+                { "name": "speak-IT-Setup-99.0.0.exe.sha256", "browser_download_url": "https://example.test/speak-IT-Setup-99.0.0.exe.sha256" }
+              ]
+            }
+            """;
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+        });
     }
 }

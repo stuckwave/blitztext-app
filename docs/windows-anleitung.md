@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.9.5 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.9.6 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
@@ -253,7 +253,14 @@ die aktualisierte Fassung automatisch in speak-IT eingebettet.
 
 speak-IT kann beim Start im Hintergrund das neueste GitHub Release prüfen. Ohne Internet läuft die
 App normal offline weiter. Alternativ lässt sich die Prüfung in den Einstellungen abschalten oder
-manuell starten.
+manuell starten. Der Zeitpunkt der letzten erfolgreichen Prüfung wird in den Einstellungen
+angezeigt und die Prüfung im Diagnoseprotokoll festgehalten. Bei einem Start im Tray wird speak-IT
+für ein gefundenes Update sichtbar geöffnet, damit das Hinweisfenster nicht hinter anderen
+Fenstern verborgen bleibt.
+
+Die Updateprüfung vergleicht die installierte Versionsnummer ausschließlich mit dem neuesten
+veröffentlichten GitHub **Release**. Neue Commits auf dem Branch `main` gelten erst dann als Update,
+wenn dafür eine höhere Version mit Installer und Prüfsumme als GitHub Release veröffentlicht wurde.
 
 Wird eine neue Version gefunden, öffnet sich ein Hinweisfenster mit **Jetzt durchführen** und
 **Später**. Bei **Später** bleibt speak-IT geöffnet und fragt beim nächsten erfolgreichen Fund erneut.
@@ -284,6 +291,7 @@ models\ggml-*.bin             installierte lokale Whisper-Modelle
 updates\                       geprüfte, heruntergeladene Installer
 archive\*.sit                  DPAPI-verschlüsselte Archiv-Einträge
 Windows-Registry              optionaler Autostart-Eintrag unter HKCU\…\Run\speak-IT
+logs\speak-IT.log             Diagnoseereignisse, darunter Start und Updateprüfung
 ```
 
 Die normale Deinstallation entfernt das installierte Programm. Persönliche Daten und das große

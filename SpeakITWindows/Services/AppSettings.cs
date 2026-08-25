@@ -31,6 +31,7 @@ public sealed class AppSettings
     public AutostartLaunchMode AutostartLaunchMode { get; set; } = AutostartLaunchMode.Window;
     public bool VoiceCommandsEnabled { get; set; } = true;
     public bool AutomaticUpdateCheckEnabled { get; set; } = true;
+    public DateTimeOffset? LastSuccessfulUpdateCheck { get; set; }
     public string LastSeenWhatsNewVersion { get; set; } = string.Empty;
     public bool AutoPasteEnabled { get; set; }
     public bool AutoArchiveEnabled { get; set; }

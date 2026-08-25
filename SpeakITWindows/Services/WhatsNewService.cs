@@ -7,6 +7,14 @@ public static class WhatsNewService
 
     public static IReadOnlyList<string> GetItems(string version) => version switch
     {
+        "0.9.6" =>
+        [
+            "Die Leistenansicht lässt sich jetzt auf einen kleinen Balken mit Logo und aktuellem Status einklappen.",
+            "Die eingeklappte Leiste bleibt frei positionierbar, immer im Vordergrund und merkt sich ihren Zustand.",
+            "Die Außenecken der Leistenansicht werden jetzt auch auf Windows-Fensterebene sauber abgerundet.",
+            "Automatische Updateprüfungen werden sichtbar bestätigt und mit Zeitpunkt in den Einstellungen gespeichert.",
+            "Updatehinweise werden auch beim Start im Tray zuverlässig sichtbar geöffnet und die Release-Erkennung ist zusätzlich getestet."
+        ],
         "0.9.5" =>
         [
             "speak-IT verhindert jetzt doppelte laufende Instanzen; ein erneuter Start öffnet die bereits aktive App.",
