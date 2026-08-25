@@ -1,6 +1,6 @@
 # speak-IT für Windows – vollständige Anleitung
 
-Diese Anleitung gilt für speak-IT 0.9.4 unter Windows 10/11 x64.
+Diese Anleitung gilt für speak-IT 0.9.5 unter Windows 10/11 x64.
 
 ## 1. Installation und Update
 
@@ -138,6 +138,10 @@ Windows-Infobereich wechseln soll. Die globalen Hotkeys bleiben aktiv. Ein Doppe
 Tray-Symbol öffnet das Hauptfenster. Das Kontextmenü ermöglicht Aufnahme, Moduswahl, Öffnen und
 vollständiges Beenden.
 
+speak-IT lässt pro Windows-Benutzerkonto nur eine laufende Instanz zu. Wird die App erneut über eine
+Verknüpfung oder den Autostart geöffnet, erscheint das bereits laufende Hauptfenster. So kann keine
+zweite, unbemerkte Tray-Instanz die globalen Hotkeys der ersten Instanz blockieren.
+
 ### Autostart mit Windows
 
 Aktiviere in den Einstellungen **speak-IT automatisch mit Windows starten**. Wähle anschließend unter
@@ -176,7 +180,9 @@ Mit **Transkript automatisch in die zuvor aktive Anwendung einfügen** kopiert s
 Text und sendet anschließend `Strg+V` an das Fenster, das beim Start über einen globalen
 Aufnahme-Hotkey aktiv war. Die Funktion ist standardmäßig aus. Beim Start über eine Schaltfläche im
 speak-IT-Fenster bleibt der Text nur in der Zwischenablage. Geschützte oder mit erhöhten Rechten
-gestartete Programme können das Einfügen ablehnen.
+gestartete Programme können das Einfügen ablehnen. Vor dem Einfügen stellt speak-IT das gespeicherte
+Zielfenster wieder her und prüft, ob es tatsächlich im Vordergrund liegt. Scheitert dies, bleibt der
+Text sicher in der Zwischenablage und die Statuszeile nennt den Grund.
 
 Im **eigenen Wörterbuch** steht pro Zeile eine Ersetzung im Format `gesprochen=Schreibweise`, zum
 Beispiel `zentral ai=central-ai`. Die Ersetzung wird lokal nach der Transkription angewendet.
@@ -283,8 +289,24 @@ kann den genannten Ordner nach der Deinstallation manuell entfernen.
 
 ### Hotkey reagiert nicht
 
-Speichere eine andere `Strg+Taste`-Kombination. Eine andere Anwendung kann die Kombination bereits
-global reserviert haben. Starte speak-IT anschließend neu.
+speak-IT verhindert ab Version 0.9.5 mehrere gleichzeitig laufende Instanzen. Ein erneuter Start
+öffnet das vorhandene Fenster. Ist eine Tastenkombination durch ein anderes Programm global belegt,
+nennt die Statuszeile genau diesen Shortcut; die übrigen Hotkeys bleiben aktiv. Speichere für den
+betroffenen Eintrag eine andere `Strg+Taste`-Kombination.
+
+### Automatisches Einfügen funktioniert nicht
+
+Starte die Aufnahme mit dem globalen Aufnahme-Hotkey, während das gewünschte Textfeld aktiv ist.
+Beim Start über die Schaltfläche im speak-IT-Fenster ist speak-IT selbst das zuletzt aktive Programm;
+in diesem Fall bleibt der Text bewusst nur in der Zwischenablage. Programme, die als Administrator
+laufen, können Eingaben einer normal gestarteten App ablehnen. Die Statuszeile zeigt an, ob das
+Zielfenster aktiviert und der Text eingefügt wurde.
+
+### Diagnoseprotokoll
+
+Technische Ereignisse zu App-Start, Mehrfachstart, Hotkey-Konflikten und Zielprogramm-Aktivierung
+stehen unter `%LocalAppData%\speak-IT\logs\speak-IT.log`. Das Protokoll enthält keine Aufnahmen,
+Transkripte, Screenshots oder API-Schlüssel. Es wird automatisch bei ungefähr 1 MB rotiert.
 
 ### Mikrofon oder Aufnahme funktioniert nicht
 

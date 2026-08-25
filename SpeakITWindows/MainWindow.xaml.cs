@@ -167,10 +167,22 @@ public partial class MainWindow : Window
         return display.Length == 1 && char.IsDigit(display[0]) ? $"D{display}" : display;
     }
 
-    private void ActivateHotkeys()
+    private void ActivateHotkeys(bool requireAll = false)
     {
         _hotkeys?.Dispose();
         _hotkeys = new GlobalHotkeyService(new WindowInteropHelper(this).Handle, _settings);
+        if (_hotkeys.RegistrationFailures.Count > 0)
+        {
+            var unavailable = string.Join(", ", _hotkeys.RegistrationFailures);
+            DiagnosticLogService.Write("hotkey-registration-failed", new { Shortcuts = unavailable });
+            if (requireAll)
+            {
+                _hotkeys.Dispose();
+                _hotkeys = null;
+                throw new InvalidOperationException($"Diese Shortcuts sind bereits belegt: {unavailable}.");
+            }
+            StatusText.Text = $"Nicht verfügbare Shortcuts: {unavailable}. Die übrigen Shortcuts bleiben aktiv.";
+        }
         _hotkeys.WorkflowRequested += mode => Dispatcher.Invoke(async () => await ToggleRecordingAsync(mode));
         _hotkeys.CopyResult += () => Dispatcher.BeginInvoke(CopyResult);
         _hotkeys.OpenSettings += () => Dispatcher.Invoke(OpenSettings);
@@ -344,8 +356,16 @@ public partial class MainWindow : Window
         var shouldPaste = profile?.AutoPaste ?? _settings.AutoPasteEnabled;
         if (shouldPaste && _pasteTarget is not null && !_pasteTarget.ProcessName.Equals(Environment.ProcessPath is null ? string.Empty : System.IO.Path.GetFileName(Environment.ProcessPath), StringComparison.OrdinalIgnoreCase))
         {
-            DirectPasteService.Paste(_pasteTarget);
-            StatusText.Text = $"Fertig – Text wurde in {_pasteTarget.ProcessName} eingefügt.";
+            try
+            {
+                DirectPasteService.Paste(_pasteTarget);
+                StatusText.Text = $"Fertig – Text wurde in {_pasteTarget.ProcessName} eingefügt.";
+            }
+            catch (Exception ex)
+            {
+                DiagnosticLogService.Write("paste-failed", new { _pasteTarget.ProcessName, Error = ex.Message });
+                StatusText.Text = $"Text ist in der Zwischenablage. Automatisches Einfügen fehlgeschlagen: {ex.Message}";
+            }
         }
         else StatusText.Text = "Fertig – Text wurde in die Zwischenablage kopiert.";
 
@@ -705,6 +725,12 @@ public partial class MainWindow : Window
         ShowNormalView();
     }
 
+    internal void RestoreFromSecondInstance()
+    {
+        DiagnosticLogService.Write("primary-instance-activated");
+        ShowNormalView();
+    }
+
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {
         if (_settings.TrayModeEnabled && WindowState == WindowState.Minimized) MinimizeToTray();
@@ -946,7 +972,7 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(key)) _credentials.DeleteApiKey(); else _credentials.SaveApiKey(key);
         try
         {
-            ActivateHotkeys();
+            ActivateHotkeys(requireAll: true);
             ConfigureTrayService();
             _autostart.SetEnabled(_settings.StartWithWindowsEnabled, _settings.AutostartLaunchMode);
             _settingsService.Save(_settings);

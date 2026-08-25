@@ -17,14 +17,24 @@ Assert(CustomDictionaryProcessor.Apply("zentral ai ist gut", "zentral ai=central
 Assert(LocalTextCleanupService.Clean("hallo  ,welt. test") == "Hallo, welt. Test", "Textbereinigung fehlgeschlagen");
 var profile = ApplicationProfileService.Find("WINWORD.EXE | Improve | Einfügen", "winword.exe");
 Assert(profile is { Workflow: WorkflowMode.Improve, AutoPaste: true }, "App-Profil fehlgeschlagen");
-Assert(WhatsNewService.GetItems("0.9.4").Count >= 3, "Neuerungen für die aktuelle Version fehlen");
-Assert(WhatsNewService.ShouldShow("0.9.4", "0.9.3", false), "Neuerungen nach Versionswechsel fehlen");
-Assert(!WhatsNewService.ShouldShow("0.9.4", "0.9.4", false), "Neuerungen würden bei jedem Start erscheinen");
-Assert(WhatsNewService.ShouldShow("0.9.4", "0.9.4", true), "Installer kann Neuerungen nicht erzwingen");
+Assert(WhatsNewService.GetItems("0.9.5").Count >= 5, "Neuerungen für die aktuelle Version fehlen");
+Assert(WhatsNewService.ShouldShow("0.9.5", "0.9.4", false), "Neuerungen nach Versionswechsel fehlen");
+Assert(!WhatsNewService.ShouldShow("0.9.5", "0.9.5", false), "Neuerungen würden bei jedem Start erscheinen");
+Assert(WhatsNewService.ShouldShow("0.9.5", "0.9.5", true), "Installer kann Neuerungen nicht erzwingen");
 Assert(AutostartService.BuildStartupCommand(@"C:\Program Files\speak-IT\speak-IT.exe", AutostartLaunchMode.Window) ==
        "\"C:\\Program Files\\speak-IT\\speak-IT.exe\"", "Autostart-Fensterbefehl fehlerhaft");
 Assert(AutostartService.BuildStartupCommand(@"C:\Program Files\speak-IT\speak-IT.exe", AutostartLaunchMode.Tray).EndsWith(" --start-in-tray", StringComparison.Ordinal),
        "Autostart-Traybefehl fehlerhaft");
+
+using (var activated = new ManualResetEventSlim())
+{
+    var instanceId = "central-ai.speak-IT-test-" + Guid.NewGuid().ToString("N");
+    using var primaryInstance = new SingleInstanceService(() => activated.Set(), instanceId);
+    using var secondaryInstance = new SingleInstanceService(() => { }, instanceId);
+    Assert(primaryInstance.IsPrimary && !secondaryInstance.IsPrimary, "Mehrfachstart wurde nicht erkannt");
+    secondaryInstance.NotifyPrimaryInstance();
+    Assert(activated.Wait(TimeSpan.FromSeconds(2)), "Die laufende Instanz wurde nicht aktiviert");
+}
 
 var updateDirectory = Path.Combine(Path.GetTempPath(), "speak-IT-update-" + Guid.NewGuid().ToString("N"));
 try

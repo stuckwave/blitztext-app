@@ -34,6 +34,11 @@ für das aktuelle Benutzerkonto verschlüsselt. Hotkeys und sonstige Einstellung
 unter `%LocalAppData%\speak-IT\settings.json`. Offline-Modelle werden im Unterordner `models`
 gespeichert. API-Keys gehören niemals in Commits, Issues, Logs oder Screenshots.
 
+Ein lokales Diagnoseprotokoll unter `%LocalAppData%\speak-IT\logs` speichert ausschließlich
+Zeitpunkt und technische Ereignisse zu Programmstart, verhindertem Mehrfachstart, Hotkey-Konflikten
+und der Aktivierung des Zielprogramms. Es enthält keine Audioaufnahmen, Transkripte, Screenshots oder
+API-Schlüssel und wird bei ungefähr 1 MB automatisch rotiert.
+
 Das optionale lokale Archiv liegt unter `%LocalAppData%\speak-IT\archive`. Jeder Eintrag kann Text
 und ein Screenshot-Bild enthalten und wird vollständig mit Windows DPAPI für das aktuelle
 Benutzerkonto verschlüsselt. Automatisches Archivieren ist standardmäßig ausgeschaltet.

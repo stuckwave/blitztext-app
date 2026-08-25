@@ -10,6 +10,8 @@ public sealed class GlobalHotkeyService : IDisposable
     private const uint ModControl = 0x0002;
     private readonly IntPtr _handle;
     private readonly HwndSource _source;
+    private readonly HashSet<int> _registeredIds = [];
+    private readonly List<string> _registrationFailures = [];
     public event Action<WorkflowMode>? WorkflowRequested;
     public event Action? CopyResult;
     public event Action? OpenSettings;
@@ -22,23 +24,25 @@ public sealed class GlobalHotkeyService : IDisposable
         _handle = handle;
         _source = HwndSource.FromHwnd(handle) ?? throw new InvalidOperationException("Fensterhandle fehlt.");
         _source.AddHook(WndProc);
-        try
-        {
-            Register(1, s.TranscriptionHotkey); Register(2, s.ImproveHotkey);
-            Register(3, s.CalmHotkey); Register(4, s.EmojiHotkey);
-            Register(5, s.CopyHotkey); Register(6, s.SettingsHotkey);
-            Register(7, s.ScreenshotHotkey);
-            Register(8, s.ViewHotkey);
-            Register(9, s.ModeSwitchHotkey);
-        }
-        catch { Dispose(); throw; }
+        Register(1, s.TranscriptionHotkey); Register(2, s.ImproveHotkey);
+        Register(3, s.CalmHotkey); Register(4, s.EmojiHotkey);
+        Register(5, s.CopyHotkey); Register(6, s.SettingsHotkey);
+        Register(7, s.ScreenshotHotkey);
+        Register(8, s.ViewHotkey);
+        Register(9, s.ModeSwitchHotkey);
     }
+
+    public IReadOnlyList<string> RegistrationFailures => _registrationFailures;
 
     private void Register(int id, string name)
     {
         if (!Enum.TryParse<Key>(name, true, out var key) ||
             !RegisterHotKey(_handle, id, ModControl, (uint)KeyInterop.VirtualKeyFromKey(key)))
-            throw new InvalidOperationException($"Strg + {DisplayName(name)} ist bereits belegt.");
+        {
+            _registrationFailures.Add($"Strg + {DisplayName(name)}");
+            return;
+        }
+        _registeredIds.Add(id);
     }
 
     public static string DisplayName(string name) => name.StartsWith('D') && name.Length == 2 ? name[1..] : name;
@@ -60,7 +64,7 @@ public sealed class GlobalHotkeyService : IDisposable
         }
         return IntPtr.Zero;
     }
-    public void Dispose() { for (var i = 1; i <= 9; i++) UnregisterHotKey(_handle, i); _source.RemoveHook(WndProc); }
+    public void Dispose() { foreach (var id in _registeredIds) UnregisterHotKey(_handle, id); _source.RemoveHook(WndProc); }
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint key);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr h, int id);
 }

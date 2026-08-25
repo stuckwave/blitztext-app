@@ -7,6 +7,14 @@ public static class WhatsNewService
 
     public static IReadOnlyList<string> GetItems(string version) => version switch
     {
+        "0.9.5" =>
+        [
+            "speak-IT verhindert jetzt doppelte laufende Instanzen; ein erneuter Start öffnet die bereits aktive App.",
+            "Globale Shortcuts werden dadurch nicht mehr von einer unbemerkten zweiten Tray-Instanz blockiert.",
+            "Beim automatischen Einfügen wird das ursprüngliche Zielfenster geprüft in den Vordergrund gebracht, bevor Strg+V gesendet wird.",
+            "Ein einzelner belegter Shortcut deaktiviert nicht mehr sämtliche anderen Hotkeys und wird verständlich angezeigt.",
+            "Ein datensparsames lokales Diagnoseprotokoll unterstützt die Fehlersuche ohne Transkripte, Audio oder API-Schlüssel zu speichern."
+        ],
         "0.9.4" =>
         [
             "Die Versionsnummer wird jetzt direkt im Titel des Hauptfensters angezeigt.",
